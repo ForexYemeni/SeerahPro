@@ -1,22 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
   title: "سيرة برو | SeerahPro - منشئ السيرة الذاتية الاحترافية",
-  description: "أنشئ سيرتك الذاتية الاحترافية خلال دقائق مع معاينة مباشرة وتصدير PDF بجودة عالية. دعم كامل للغة العربية والإنجليزية.",
-  keywords: ["CV", "Resume", "سيرة ذاتية", "منشئ السيرة الذاتية", "PDF", "احترافي"],
+  description: "أنشئ سيرتك الذاتية الاحترافية خلال دقائق مع معاينة مباشرة وتصدير PDF بجودة عالية. دعم كامل للغة العربية والإنجليزية. اختر من بين 7 خطوط عربية احترافية.",
+  keywords: ["CV", "Resume", "سيرة ذاتية", "منشئ السيرة الذاتية", "PDF", "احترافي", "خطوط عربية"],
   authors: [{ name: "SeerahPro" }],
   icons: {
     icon: "/favicon.ico",
@@ -30,9 +19,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
-      >
+      <head>
+        {/* Preconnect to Google Fonts for faster loading */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+      </head>
+      <body className="antialiased bg-background text-foreground" style={{ fontFamily: "'Cairo', 'Tajawal', 'Noto Sans Arabic', sans-serif" }}>
         {children}
         <Toaster position="top-center" richColors />
       </body>

@@ -1,0 +1,789 @@
+     1→     1→'use client';
+     2→     2→
+     3→     3→import { useState, useRef } from 'react';
+     4→     4→import { useAppStore } from '@/store/app-store';
+     5→     5→import { Button } from '@/components/ui/button';
+     6→     6→import { Input } from '@/components/ui/input';
+     7→     7→import { Label } from '@/components/ui/label';
+     8→     8→import { Textarea } from '@/components/ui/textarea';
+     9→     9→import { Card, CardContent } from '@/components/ui/card';
+    10→    10→import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+    11→    11→import { Progress } from '@/components/ui/progress';
+    12→    12→import { ScrollArea } from '@/components/ui/scroll-area';
+    13→    13→import { Separator } from '@/components/ui/separator';
+    14→    14→import {
+    15→    15→  ArrowRight, Save, Download, Image, Eye, EyeOff, Plus, Trash2,
+    16→    16→  User, Briefcase, GraduationCap, Wrench, Globe, Award, Heart, MessageSquare, Sparkles,
+    17→    17→  FileText, ChevronLeft, ChevronDown
+    18→    18→} from 'lucide-react';
+    19→    19→import { toast } from 'sonner';
+    20→    20→import { MedicalInfographicTemplate } from '@/components/templates/medical-infographic';
+    21→    21→import { ResumeExporter } from '@/components/builder/resume-exporter';
+    22→    22→import type { Experience, Education, Skill, Language, Course } from '@/types/resume';
+    23→    23→import { proficiencyLabels } from '@/types/resume';
+    24→    24→
+    25→    25→export function BuilderPage() {
+    26→    26→  const {
+    27→    27→    currentResumeData, updateResumeField, resumeTitle, setResumeTitle,
+    28→    28→    selectedTemplate, setCurrentPage, user, currentResumeId, setCurrentResumeId,
+    29→    29→    addResume, updateResume,
+    30→    30→  } = useAppStore();
+    31→    31→
+    32→    32→  const [showPreview, setShowPreview] = useState(true);
+    33→    33→  const [activeTab, setActiveTab] = useState('personal');
+    34→    34→  const [showExport, setShowExport] = useState(false);
+    35→    35→  const resumeRef = useRef<HTMLDivElement>(null);
+    36→    36→
+    37→    37→  const handleSave = async () => {
+    38→    38→    try {
+    39→    39→      if (currentResumeId) {
+    40→    40→        await fetch(`/api/resume/${currentResumeId}`, {
+    41→    41→          method: 'PUT',
+    42→    42→          headers: { 'Content-Type': 'application/json', 'x-user-id': user?.id || '' },
+    43→    43→          body: JSON.stringify({ title: resumeTitle, data: currentResumeData }),
+    44→    44→        });
+    45→    45→        updateResume(currentResumeId, { title: resumeTitle, data: currentResumeData });
+    46→    46→      } else {
+    47→    47→        const res = await fetch('/api/resume', {
+    48→    48→          method: 'POST',
+    49→    49→          headers: { 'Content-Type': 'application/json', 'x-user-id': user?.id || '' },
+    50→    50→          body: JSON.stringify({ title: resumeTitle, template: selectedTemplate, data: currentResumeData }),
+    51→    51→        });
+    52→    52→        if (res.ok) {
+    53→    53→          const newResume = await res.json();
+    54→    54→          addResume({ ...newResume, data: currentResumeData });
+    55→    55→          setCurrentResumeId(newResume.id);
+    56→    56→        }
+    57→    57→      }
+    58→    58→      toast.success('تم الحفظ بنجاح');
+    59→    59→    } catch {
+    60→    60→      toast.error('حدث خطأ أثناء الحفظ');
+    61→    61→    }
+    62→    62→  };
+    63→    63→
+    64→    64→  const sections = [
+    65→    65→    { id: 'personal', label: 'المعلومات الشخصية', icon: <User className="w-4 h-4" /> },
+    66→    66→    { id: 'summary', label: 'النبذة الشخصية', icon: <MessageSquare className="w-4 h-4" /> },
+    67→    67→    { id: 'experience', label: 'الخبرات المهنية', icon: <Briefcase className="w-4 h-4" /> },
+    68→    68→    { id: 'education', label: 'التعليم', icon: <GraduationCap className="w-4 h-4" /> },
+    69→    69→    { id: 'skills', label: 'المهارات', icon: <Wrench className="w-4 h-4" /> },
+    70→    70→    { id: 'languages', label: 'اللغات', icon: <Globe className="w-4 h-4" /> },
+    71→    71→    { id: 'courses', label: 'الدورات والشهادات', icon: <Award className="w-4 h-4" /> },
+    72→    72→    { id: 'vision', label: 'الرؤية المهنية', icon: <Heart className="w-4 h-4" /> },
+    73→    73→    { id: 'motto', label: 'الشعار الشخصي', icon: <Sparkles className="w-4 h-4" /> },
+    74→    74→    { id: 'closing', label: 'كلمة أخيرة', icon: <FileText className="w-4 h-4" /> },
+    75→    75→  ];
+    76→    76→
+    77→    77→  return (
+    78→    78→    <div className="min-h-screen bg-[#F8FBFF] flex flex-col">
+    79→    79→      {/* Builder Header */}
+    80→    80→      <header className="sticky top-0 z-50 glass border-b border-white/20">
+    81→    81→        <div className="px-3 sm:px-6 lg:px-8">
+    82→    82→          <div className="flex items-center justify-between h-14">
+    83→    83→            <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+    84→    84→              <Button variant="ghost" size="sm" onClick={async () => {
+    85→    85→                await handleSave();
+    86→    86→                setCurrentPage('dashboard');
+    87→    87→              }} className="text-muted-foreground shrink-0 h-8 w-8 sm:w-auto sm:h-9 p-0 sm:p-2">
+    88→    88→                <ArrowRight className="w-4 h-4 sm:ml-1" />
+    89→    89→                <span className="hidden sm:inline">لوحة التحكم</span>
+    90→    90→              </Button>
+    91→    91→              <Separator orientation="vertical" className="h-6 hidden sm:block" />
+    92→    92→              <Input
+    93→    93→                value={resumeTitle}
+    94→    94→                onChange={(e) => setResumeTitle(e.target.value)}
+    95→    95→                className="h-8 text-sm font-medium border-0 bg-transparent focus:bg-white focus:border focus:border-gray-200 rounded-lg min-w-0 flex-1 sm:flex-none sm:w-48"
+    96→    96→              />
+    97→    97→            </div>
+    98→    98→
+    99→    99→            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+   100→   100→              {/* Mobile preview toggle */}
+   101→   101→              <Button variant="ghost" size="sm" onClick={() => setShowPreview(!showPreview)} className="h-8 w-8 sm:h-9 sm:w-auto p-0 sm:p-2">
+   102→   102→                {showPreview ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+   103→   103→                <span className="hidden sm:inline sm:mr-1">{showPreview ? 'إخفاء المعاينة' : 'عرض المعاينة'}</span>
+   104→   104→              </Button>
+   105→   105→              <Button variant="ghost" size="sm" onClick={handleSave} className="text-[#0F4C81] h-8 w-8 sm:h-9 sm:w-auto p-0 sm:p-2">
+   106→   106→                <Save className="w-4 h-4" />
+   107→   107→                <span className="hidden sm:inline sm:mr-1">حفظ</span>
+   108→   108→              </Button>
+   109→   109→              <Button
+   110→   110→                size="sm"
+   111→   111→                onClick={() => setShowExport(true)}
+   112→   112→                className="bg-gradient-to-r from-[#0F4C81] to-[#1E88E5] text-white rounded-xl h-8 sm:h-9 px-3 sm:px-4"
+   113→   113→              >
+   114→   114→                <Download className="w-4 h-4" />
+   115→   115→                <span className="hidden sm:inline sm:mr-1">تصدير</span>
+   116→   116→              </Button>
+   117→   117→            </div>
+   118→   118→          </div>
+   119→   119→        </div>
+   120→   120→      </header>
+   121→   121→
+   122→   122→      {/* Builder Content */}
+   123→   123→      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
+   124→   124→        {/* Editor Panel */}
+   125→   125→        <div className={`flex-1 ${showPreview ? 'lg:w-1/2' : 'w-full'} overflow-y-auto`}>
+   126→   126→          <div className="max-w-2xl mx-auto p-3 sm:p-6">
+   127→   127→            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+   128→   128→              <div className="overflow-x-auto -mx-3 px-3 sm:mx-0 sm:px-0">
+   129→   129→                <TabsList className="w-max min-w-full flex gap-1 bg-white rounded-2xl p-1.5 sm:p-2 shadow-md mb-4 sm:mb-6 h-auto">
+   130→   130→                  {sections.map((section) => (
+   131→   131→                    <TabsTrigger
+   132→   132→                      key={section.id}
+   133→   133→                      value={section.id}
+   134→   134→                      className="flex items-center gap-1 text-[10px] sm:text-xs rounded-xl px-2 sm:px-3 py-1.5 sm:py-2 data-[state=active]:bg-[#0F4C81] data-[state=active]:text-white whitespace-nowrap"
+   135→   135→                    >
+   136→   136→                      {section.icon}
+   137→   137→                      <span className="hidden xs:inline sm:inline">{section.label}</span>
+   138→   138→                    </TabsTrigger>
+   139→   139→                  ))}
+   140→   140→                </TabsList>
+   141→   141→              </div>
+   142→   142→
+   143→   143→              <TabsContent value="personal">
+   144→   144→                <PersonalInfoEditor />
+   145→   145→              </TabsContent>
+   146→   146→              <TabsContent value="summary">
+   147→   147→                <SummaryEditor />
+   148→   148→              </TabsContent>
+   149→   149→              <TabsContent value="experience">
+   150→   150→                <ExperienceEditor />
+   151→   151→              </TabsContent>
+   152→   152→              <TabsContent value="education">
+   153→   153→                <EducationEditor />
+   154→   154→              </TabsContent>
+   155→   155→              <TabsContent value="skills">
+   156→   156→                <SkillsEditor />
+   157→   157→              </TabsContent>
+   158→   158→              <TabsContent value="languages">
+   159→   159→                <LanguagesEditor />
+   160→   160→              </TabsContent>
+   161→   161→              <TabsContent value="courses">
+   162→   162→                <CoursesEditor />
+   163→   163→              </TabsContent>
+   164→   164→              <TabsContent value="vision">
+   165→   165→                <VisionEditor />
+   166→   166→              </TabsContent>
+   167→   167→              <TabsContent value="motto">
+   168→   168→                <MottoEditor />
+   169→   169→              </TabsContent>
+   170→   170→              <TabsContent value="closing">
+   171→   171→                <ClosingEditor />
+   172→   172→              </TabsContent>
+   173→   173→            </Tabs>
+   174→   174→          </div>
+   175→   175→        </div>
+   176→   176→
+   177→   177→        {/* Preview Panel - Desktop */}
+   178→   178→        {showPreview && (
+   179→   179→          <div className="hidden lg:block lg:w-1/2 border-r border-gray-200 bg-gray-100 overflow-y-auto">
+   180→   180→            <div className="p-6 flex justify-center">
+   181→   181→              <div className="transform scale-[0.6] origin-top-right">
+   182→   182→                <MedicalInfographicTemplate data={currentResumeData} />
+   183→   183→              </div>
+   184→   184→            </div>
+   185→   185→          </div>
+   186→   186→        )}
+   187→   187→      </div>
+   188→   188→
+   189→   189→      {/* Hidden template for export (always rendered off-screen for PDF/image export) */}
+   190→   190→      <div style={{ position: 'fixed', left: '-9999px', top: 0 }} aria-hidden="true">
+   191→   191→        <div ref={resumeRef}>
+   192→   192→          <MedicalInfographicTemplate data={currentResumeData} />
+   193→   193→        </div>
+   194→   194→      </div>
+   195→   195→
+   196→   196→      {/* Export Dialog */}
+   197→   197→      {showExport && (
+   198→   198→        <ResumeExporter
+   199→   199→          onClose={() => setShowExport(false)}
+   200→   200→          resumeRef={resumeRef}
+   201→   201→        />
+   202→   202→      )}
+   203→   203→    </div>
+   204→   204→  );
+   205→   205→}
+   206→   206→
+   207→   207→// --- Editor Components ---
+   208→   208→
+   209→   209→function PersonalInfoEditor() {
+   210→   210→  const { currentResumeData, updateResumeField } = useAppStore();
+   211→   211→  const pi = currentResumeData.personalInfo;
+   212→   212→
+   213→   213→  const update = (field: string, value: string) => {
+   214→   214→    updateResumeField('personalInfo', { ...pi, [field]: value });
+   215→   215→  };
+   216→   216→
+   217→   217→  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+   218→   218→    const file = e.target.files?.[0];
+   219→   219→    if (!file) return;
+   220→   220→    const reader = new FileReader();
+   221→   221→    reader.onload = (ev) => {
+   222→   222→      update('photo', ev.target?.result as string);
+   223→   223→    };
+   224→   224→    reader.readAsDataURL(file);
+   225→   225→  };
+   226→   226→
+   227→   227→  return (
+   228→   228→    <Card className="border-0 shadow-md rounded-2xl">
+   229→   229→      <CardContent className="p-4 sm:p-6 space-y-4">
+   230→   230→        <h3 className="text-base sm:text-lg font-bold flex items-center gap-2">
+   231→   231→          <User className="w-5 h-5 text-[#0F4C81]" />
+   232→   232→          المعلومات الشخصية
+   233→   233→        </h3>
+   234→   234→
+   235→   235→        {/* Photo Upload */}
+   236→   236→        <div className="flex items-center gap-3 sm:gap-4">
+   237→   237→          <div className="relative shrink-0">
+   238→   238→            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-gray-100 flex items-center justify-center border-2 border-dashed border-gray-300">
+   239→   239→              {pi.photo ? (
+   240→   240→                <img src={pi.photo} alt="صورة شخصية" className="w-full h-full object-cover" />
+   241→   241→              ) : (
+   242→   242→                <User className="w-7 h-7 sm:w-8 sm:h-8 text-gray-400" />
+   243→   243→              )}
+   244→   244→            </div>
+   245→   245→            <label className="absolute -bottom-1 -left-1 w-6 h-6 bg-[#0F4C81] rounded-full flex items-center justify-center cursor-pointer">
+   246→   246→              <Plus className="w-3 h-3 text-white" />
+   247→   247→              <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
+   248→   248→            </label>
+   249→   249→          </div>
+   250→   250→          <div className="flex-1 min-w-0">
+   251→   251→            <p className="text-sm font-medium">الصورة الشخصية</p>
+   252→   252→            <p className="text-xs text-muted-foreground">اضغط على + لرفع صورة</p>
+   253→   253→            {pi.photo && (
+   254→   254→              <Button variant="ghost" size="sm" className="text-red-500 text-xs h-6 mt-1" onClick={() => update('photo', '')}>
+   255→   255→                إزالة الصورة
+   256→   256→              </Button>
+   257→   257→            )}
+   258→   258→          </div>
+   259→   259→        </div>
+   260→   260→
+   261→   261→        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+   262→   262→          <div>
+   263→   263→            <Label className="text-sm">الاسم الكامل (عربي)</Label>
+   264→   264→            <Input value={pi.fullName} onChange={(e) => update('fullName', e.target.value)} placeholder="محمد أحمد" className="mt-1 rounded-xl h-11" />
+   265→   265→          </div>
+   266→   266→          <div>
+   267→   267→            <Label className="text-sm">Full Name (English)</Label>
+   268→   268→            <Input value={pi.fullNameEn} onChange={(e) => update('fullNameEn', e.target.value)} placeholder="Mohammed Ahmed" className="mt-1 rounded-xl h-11" dir="ltr" />
+   269→   269→          </div>
+   270→   270→          <div>
+   271→   271→            <Label className="text-sm">المسمى الوظيفي (عربي)</Label>
+   272→   272→            <Input value={pi.jobTitle} onChange={(e) => update('jobTitle', e.target.value)} placeholder="ممرض متخصص" className="mt-1 rounded-xl h-11" />
+   273→   273→          </div>
+   274→   274→          <div>
+   275→   275→            <Label className="text-sm">Job Title (English)</Label>
+   276→   276→            <Input value={pi.jobTitleEn} onChange={(e) => update('jobTitleEn', e.target.value)} placeholder="Registered Nurse" className="mt-1 rounded-xl h-11" dir="ltr" />
+   277→   277→          </div>
+   278→   278→          <div>
+   279→   279→            <Label className="text-sm">الجنسية</Label>
+   280→   280→            <Input value={pi.nationality} onChange={(e) => update('nationality', e.target.value)} placeholder="سعودي" className="mt-1 rounded-xl h-11" />
+   281→   281→          </div>
+   282→   282→          <div>
+   283→   283→            <Label className="text-sm">رقم الهاتف</Label>
+   284→   284→            <Input value={pi.phone} onChange={(e) => update('phone', e.target.value)} placeholder="+966 50 123 4567" className="mt-1 rounded-xl h-11" dir="ltr" />
+   285→   285→          </div>
+   286→   286→          <div>
+   287→   287→            <Label className="text-sm">البريد الإلكتروني</Label>
+   288→   288→            <Input value={pi.email} onChange={(e) => update('email', e.target.value)} placeholder="email@example.com" className="mt-1 rounded-xl h-11" dir="ltr" />
+   289→   289→          </div>
+   290→   290→          <div>
+   291→   291→            <Label className="text-sm">العنوان</Label>
+   292→   292→            <Input value={pi.address} onChange={(e) => update('address', e.target.value)} placeholder="الرياض، المملكة العربية السعودية" className="mt-1 rounded-xl h-11" />
+   293→   293→          </div>
+   294→   294→          <div>
+   295→   295→            <Label className="text-sm">الموقع الإلكتروني</Label>
+   296→   296→            <Input value={pi.website} onChange={(e) => update('website', e.target.value)} placeholder="www.example.com" className="mt-1 rounded-xl h-11" dir="ltr" />
+   297→   297→          </div>
+   298→   298→          <div>
+   299→   299→            <Label className="text-sm">LinkedIn</Label>
+   300→   300→            <Input value={pi.linkedin} onChange={(e) => update('linkedin', e.target.value)} placeholder="linkedin.com/in/username" className="mt-1 rounded-xl h-11" dir="ltr" />
+   301→   301→          </div>
+   302→   302→        </div>
+   303→   303→      </CardContent>
+   304→   304→    </Card>
+   305→   305→  );
+   306→   306→}
+   307→   307→
+   308→   308→function SummaryEditor() {
+   309→   309→  const { currentResumeData, updateResumeField } = useAppStore();
+   310→   310→
+   311→   311→  return (
+   312→   312→    <Card className="border-0 shadow-md rounded-2xl">
+   313→   313→      <CardContent className="p-6 space-y-4">
+   314→   314→        <h3 className="text-lg font-bold flex items-center gap-2">
+   315→   315→          <MessageSquare className="w-5 h-5 text-[#0F4C81]" />
+   316→   316→          النبذة الشخصية
+   317→   317→        </h3>
+   318→   318→        <Textarea
+   319→   319→          value={currentResumeData.summary}
+   320→   320→          onChange={(e) => updateResumeField('summary', e.target.value)}
+   321→   321→          placeholder="اكتب نبذة مختصرة عن نفسك وخبراتك المهنية..."
+   322→   322→          className="min-h-[150px] rounded-xl resize-y"
+   323→   323→        />
+   324→   324→      </CardContent>
+   325→   325→    </Card>
+   326→   326→  );
+   327→   327→}
+   328→   328→
+   329→   329→function ExperienceEditor() {
+   330→   330→  const { currentResumeData, updateResumeField } = useAppStore();
+   331→   331→  const experiences = currentResumeData.experiences;
+   332→   332→
+   333→   333→  const addExperience = () => {
+   334→   334→    const newExp: Experience = {
+   335→   335→      id: Date.now().toString(),
+   336→   336→      organization: '',
+   337→   337→      jobTitle: '',
+   338→   338→      description: '',
+   339→   339→      startDate: '',
+   340→   340→      endDate: '',
+   341→   341→      current: false,
+   342→   342→    };
+   343→   343→    updateResumeField('experiences', [...experiences, newExp]);
+   344→   344→  };
+   345→   345→
+   346→   346→  const updateExperience = (id: string, field: string, value: string | boolean) => {
+   347→   347→    updateResumeField('experiences', experiences.map((e) =>
+   348→   348→      e.id === id ? { ...e, [field]: value } : e
+   349→   349→    ));
+   350→   350→  };
+   351→   351→
+   352→   352→  const removeExperience = (id: string) => {
+   353→   353→    updateResumeField('experiences', experiences.filter((e) => e.id !== id));
+   354→   354→  };
+   355→   355→
+   356→   356→  return (
+   357→   357→    <Card className="border-0 shadow-md rounded-2xl">
+   358→   358→      <CardContent className="p-6 space-y-4">
+   359→   359→        <div className="flex items-center justify-between">
+   360→   360→          <h3 className="text-lg font-bold flex items-center gap-2">
+   361→   361→            <Briefcase className="w-5 h-5 text-[#0F4C81]" />
+   362→   362→            الخبرات المهنية
+   363→   363→          </h3>
+   364→   364→          <Button onClick={addExperience} size="sm" variant="outline" className="rounded-xl border-[#0F4C81]/20 text-[#0F4C81]">
+   365→   365→            <Plus className="w-4 h-4 ml-1" />
+   366→   366→            إضافة خبرة
+   367→   367→          </Button>
+   368→   368→        </div>
+   369→   369→
+   370→   370→        {experiences.length === 0 && (
+   371→   371→          <div className="text-center py-8 text-muted-foreground">
+   372→   372→            <Briefcase className="w-10 h-10 mx-auto mb-2 opacity-30" />
+   373→   373→            <p className="text-sm">لم تتم إضافة خبرات بعد</p>
+   374→   374→          </div>
+   375→   375→        )}
+   376→   376→
+   377→   377→        {experiences.map((exp, index) => (
+   378→   378→          <div key={exp.id} className="border border-gray-100 rounded-xl p-4 space-y-3 bg-gray-50/50">
+   379→   379→            <div className="flex items-center justify-between">
+   380→   380→              <span className="text-sm font-medium text-[#0F4C81]">خبرة {index + 1}</span>
+   381→   381→              <Button variant="ghost" size="sm" onClick={() => removeExperience(exp.id)} className="text-red-500 h-7 w-7 p-0">
+   382→   382→                <Trash2 className="w-3.5 h-3.5" />
+   383→   383→              </Button>
+   384→   384→            </div>
+   385→   385→            <div className="grid sm:grid-cols-2 gap-3">
+   386→   386→              <div>
+   387→   387→                <Label className="text-xs">الجهة</Label>
+   388→   388→                <Input value={exp.organization} onChange={(e) => updateExperience(exp.id, 'organization', e.target.value)} placeholder="اسم الجهة" className="mt-1 rounded-xl h-10 text-sm" />
+   389→   389→              </div>
+   390→   390→              <div>
+   391→   391→                <Label className="text-xs">المسمى الوظيفي</Label>
+   392→   392→                <Input value={exp.jobTitle} onChange={(e) => updateExperience(exp.id, 'jobTitle', e.target.value)} placeholder="المسمى الوظيفي" className="mt-1 rounded-xl h-10 text-sm" />
+   393→   393→              </div>
+   394→   394→              <div>
+   395→   395→                <Label className="text-xs">تاريخ البداية</Label>
+   396→   396→                <Input value={exp.startDate} onChange={(e) => updateExperience(exp.id, 'startDate', e.target.value)} placeholder="يناير 2020" className="mt-1 rounded-xl h-10 text-sm" />
+   397→   397→              </div>
+   398→   398→              <div>
+   399→   399→                <Label className="text-xs">تاريخ النهاية</Label>
+   400→   400→                <Input value={exp.endDate} onChange={(e) => updateExperience(exp.id, 'endDate', e.target.value)} placeholder="ديسمبر 2023" className="mt-1 rounded-xl h-10 text-sm" />
+   401→   401→              </div>
+   402→   402→            </div>
+   403→   403→            <div>
+   404→   404→              <Label className="text-xs">الوصف</Label>
+   405→   405→              <Textarea
+   406→   406→                value={exp.description}
+   407→   407→                onChange={(e) => updateExperience(exp.id, 'description', e.target.value)}
+   408→   408→                placeholder="وصف المهام والمسؤوليات..."
+   409→   409→                className="mt-1 rounded-xl min-h-[80px] text-sm resize-y"
+   410→   410→              />
+   411→   411→            </div>
+   412→   412→          </div>
+   413→   413→        ))}
+   414→   414→      </CardContent>
+   415→   415→    </Card>
+   416→   416→  );
+   417→   417→}
+   418→   418→
+   419→   419→function EducationEditor() {
+   420→   420→  const { currentResumeData, updateResumeField } = useAppStore();
+   421→   421→  const education = currentResumeData.education;
+   422→   422→
+   423→   423→  const addEducation = () => {
+   424→   424→    const newEdu: Education = {
+   425→   425→      id: Date.now().toString(),
+   426→   426→      degree: '',
+   427→   427→      major: '',
+   428→   428→      university: '',
+   429→   429→      grade: '',
+   430→   430→      graduationYear: '',
+   431→   431→    };
+   432→   432→    updateResumeField('education', [...education, newEdu]);
+   433→   433→  };
+   434→   434→
+   435→   435→  const updateEducation = (id: string, field: string, value: string) => {
+   436→   436→    updateResumeField('education', education.map((e) =>
+   437→   437→      e.id === id ? { ...e, [field]: value } : e
+   438→   438→    ));
+   439→   439→  };
+   440→   440→
+   441→   441→  const removeEducation = (id: string) => {
+   442→   442→    updateResumeField('education', education.filter((e) => e.id !== id));
+   443→   443→  };
+   444→   444→
+   445→   445→  return (
+   446→   446→    <Card className="border-0 shadow-md rounded-2xl">
+   447→   447→      <CardContent className="p-6 space-y-4">
+   448→   448→        <div className="flex items-center justify-between">
+   449→   449→          <h3 className="text-lg font-bold flex items-center gap-2">
+   450→   450→            <GraduationCap className="w-5 h-5 text-[#0F4C81]" />
+   451→   451→            التعليم
+   452→   452→          </h3>
+   453→   453→          <Button onClick={addEducation} size="sm" variant="outline" className="rounded-xl border-[#0F4C81]/20 text-[#0F4C81]">
+   454→   454→            <Plus className="w-4 h-4 ml-1" />
+   455→   455→            إضافة مؤهل
+   456→   456→          </Button>
+   457→   457→        </div>
+   458→   458→
+   459→   459→        {education.length === 0 && (
+   460→   460→          <div className="text-center py-8 text-muted-foreground">
+   461→   461→            <GraduationCap className="w-10 h-10 mx-auto mb-2 opacity-30" />
+   462→   462→            <p className="text-sm">لم تتم إضافة مؤهلات بعد</p>
+   463→   463→          </div>
+   464→   464→        )}
+   465→   465→
+   466→   466→        {education.map((edu, index) => (
+   467→   467→          <div key={edu.id} className="border border-gray-100 rounded-xl p-4 space-y-3 bg-gray-50/50">
+   468→   468→            <div className="flex items-center justify-between">
+   469→   469→              <span className="text-sm font-medium text-[#0F4C81]">مؤهل {index + 1}</span>
+   470→   470→              <Button variant="ghost" size="sm" onClick={() => removeEducation(edu.id)} className="text-red-500 h-7 w-7 p-0">
+   471→   471→                <Trash2 className="w-3.5 h-3.5" />
+   472→   472→              </Button>
+   473→   473→            </div>
+   474→   474→            <div className="grid sm:grid-cols-2 gap-3">
+   475→   475→              <div>
+   476→   476→                <Label className="text-xs">المؤهل</Label>
+   477→   477→                <Input value={edu.degree} onChange={(e) => updateEducation(edu.id, 'degree', e.target.value)} placeholder="بكالوريوس" className="mt-1 rounded-xl h-10 text-sm" />
+   478→   478→              </div>
+   479→   479→              <div>
+   480→   480→                <Label className="text-xs">التخصص</Label>
+   481→   481→                <Input value={edu.major} onChange={(e) => updateEducation(edu.id, 'major', e.target.value)} placeholder="التمريض" className="mt-1 rounded-xl h-10 text-sm" />
+   482→   482→              </div>
+   483→   483→              <div>
+   484→   484→                <Label className="text-xs">الجامعة</Label>
+   485→   485→                <Input value={edu.university} onChange={(e) => updateEducation(edu.id, 'university', e.target.value)} placeholder="جامعة الملك سعود" className="mt-1 rounded-xl h-10 text-sm" />
+   486→   486→              </div>
+   487→   487→              <div>
+   488→   488→                <Label className="text-xs">التقدير</Label>
+   489→   489→                <Input value={edu.grade} onChange={(e) => updateEducation(edu.id, 'grade', e.target.value)} placeholder="ممتاز" className="mt-1 rounded-xl h-10 text-sm" />
+   490→   490→              </div>
+   491→   491→              <div>
+   492→   492→                <Label className="text-xs">سنة التخرج</Label>
+   493→   493→                <Input value={edu.graduationYear} onChange={(e) => updateEducation(edu.id, 'graduationYear', e.target.value)} placeholder="2020" className="mt-1 rounded-xl h-10 text-sm" />
+   494→   494→              </div>
+   495→   495→            </div>
+   496→   496→          </div>
+   497→   497→        ))}
+   498→   498→      </CardContent>
+   499→   499→    </Card>
+   500→   500→  );
+   501→   501→}
+   502→   502→
+   503→   503→function SkillsEditor() {
+   504→   504→  const { currentResumeData, updateResumeField } = useAppStore();
+   505→   505→  const skills = currentResumeData.skills;
+   506→   506→
+   507→   507→  const addSkill = () => {
+   508→   508→    const newSkill: Skill = {
+   509→   509→      id: Date.now().toString(),
+   510→   510→      name: '',
+   511→   511→      level: 70,
+   512→   512→    };
+   513→   513→    updateResumeField('skills', [...skills, newSkill]);
+   514→   514→  };
+   515→   515→
+   516→   516→  const updateSkill = (id: string, field: string, value: string | number) => {
+   517→   517→    updateResumeField('skills', skills.map((s) =>
+   518→   518→      s.id === id ? { ...s, [field]: value } : s
+   519→   519→    ));
+   520→   520→  };
+   521→   521→
+   522→   522→  const removeSkill = (id: string) => {
+   523→   523→    updateResumeField('skills', skills.filter((s) => s.id !== id));
+   524→   524→  };
+   525→   525→
+   526→   526→  return (
+   527→   527→    <Card className="border-0 shadow-md rounded-2xl">
+   528→   528→      <CardContent className="p-6 space-y-4">
+   529→   529→        <div className="flex items-center justify-between">
+   530→   530→          <h3 className="text-lg font-bold flex items-center gap-2">
+   531→   531→            <Wrench className="w-5 h-5 text-[#0F4C81]" />
+   532→   532→            المهارات
+   533→   533→          </h3>
+   534→   534→          <Button onClick={addSkill} size="sm" variant="outline" className="rounded-xl border-[#0F4C81]/20 text-[#0F4C81]">
+   535→   535→            <Plus className="w-4 h-4 ml-1" />
+   536→   536→            إضافة مهارة
+   537→   537→          </Button>
+   538→   538→        </div>
+   539→   539→
+   540→   540→        {skills.length === 0 && (
+   541→   541→          <div className="text-center py-8 text-muted-foreground">
+   542→   542→            <Wrench className="w-10 h-10 mx-auto mb-2 opacity-30" />
+   543→   543→            <p className="text-sm">لم تتم إضافة مهارات بعد</p>
+   544→   544→          </div>
+   545→   545→        )}
+   546→   546→
+   547→   547→        {skills.map((skill) => (
+   548→   548→          <div key={skill.id} className="border border-gray-100 rounded-xl p-4 bg-gray-50/50 space-y-3">
+   549→   549→            <div className="flex items-center gap-3">
+   550→   550→              <Input
+   551→   551→                value={skill.name}
+   552→   552→                onChange={(e) => updateSkill(skill.id, 'name', e.target.value)}
+   553→   553→                placeholder="اسم المهارة"
+   554→   554→                className="flex-1 rounded-xl h-10 text-sm"
+   555→   555→              />
+   556→   556→              <Button variant="ghost" size="sm" onClick={() => removeSkill(skill.id)} className="text-red-500 h-10 w-10 p-0">
+   557→   557→                <Trash2 className="w-3.5 h-3.5" />
+   558→   558→              </Button>
+   559→   559→            </div>
+   560→   560→            <div className="flex items-center gap-3">
+   561→   561→              <span className="text-xs text-muted-foreground w-8">0%</span>
+   562→   562→              <input
+   563→   563→                type="range"
+   564→   564→                min="0"
+   565→   565→                max="100"
+   566→   566→                value={skill.level}
+   567→   567→                onChange={(e) => updateSkill(skill.id, 'level', parseInt(e.target.value))}
+   568→   568→                className="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#0F4C81]"
+   569→   569→              />
+   570→   570→              <span className="text-xs font-medium w-10 text-left">{skill.level}%</span>
+   571→   571→            </div>
+   572→   572→            <Progress value={skill.level} className="h-2" />
+   573→   573→          </div>
+   574→   574→        ))}
+   575→   575→      </CardContent>
+   576→   576→    </Card>
+   577→   577→  );
+   578→   578→}
+   579→   579→
+   580→   580→function LanguagesEditor() {
+   581→   581→  const { currentResumeData, updateResumeField } = useAppStore();
+   582→   582→  const languages = currentResumeData.languages;
+   583→   583→
+   584→   584→  const addLanguage = () => {
+   585→   585→    const newLang: Language = {
+   586→   586→      id: Date.now().toString(),
+   587→   587→      name: '',
+   588→   588→      proficiency: 'intermediate',
+   589→   589→    };
+   590→   590→    updateResumeField('languages', [...languages, newLang]);
+   591→   591→  };
+   592→   592→
+   593→   593→  const updateLanguage = (id: string, field: string, value: string) => {
+   594→   594→    updateResumeField('languages', languages.map((l) =>
+   595→   595→      l.id === id ? { ...l, [field]: value } : l
+   596→   596→    ));
+   597→   597→  };
+   598→   598→
+   599→   599→  const removeLanguage = (id: string) => {
+   600→   600→    updateResumeField('languages', languages.filter((l) => l.id !== id));
+   601→   601→  };
+   602→   602→
+   603→   603→  const proficiencyOptions: Language['proficiency'][] = ['native', 'fluent', 'advanced', 'intermediate', 'basic'];
+   604→   604→
+   605→   605→  return (
+   606→   606→    <Card className="border-0 shadow-md rounded-2xl">
+   607→   607→      <CardContent className="p-6 space-y-4">
+   608→   608→        <div className="flex items-center justify-between">
+   609→   609→          <h3 className="text-lg font-bold flex items-center gap-2">
+   610→   610→            <Globe className="w-5 h-5 text-[#0F4C81]" />
+   611→   611→            اللغات
+   612→   612→          </h3>
+   613→   613→          <Button onClick={addLanguage} size="sm" variant="outline" className="rounded-xl border-[#0F4C81]/20 text-[#0F4C81]">
+   614→   614→            <Plus className="w-4 h-4 ml-1" />
+   615→   615→            إضافة لغة
+   616→   616→          </Button>
+   617→   617→        </div>
+   618→   618→
+   619→   619→        {languages.length === 0 && (
+   620→   620→          <div className="text-center py-8 text-muted-foreground">
+   621→   621→            <Globe className="w-10 h-10 mx-auto mb-2 opacity-30" />
+   622→   622→            <p className="text-sm">لم تتم إضافة لغات بعد</p>
+   623→   623→          </div>
+   624→   624→        )}
+   625→   625→
+   626→   626→        {languages.map((lang) => (
+   627→   627→          <div key={lang.id} className="flex items-center gap-3 border border-gray-100 rounded-xl p-3 bg-gray-50/50">
+   628→   628→            <Input
+   629→   629→              value={lang.name}
+   630→   630→              onChange={(e) => updateLanguage(lang.id, 'name', e.target.value)}
+   631→   631→              placeholder="اللغة"
+   632→   632→              className="flex-1 rounded-xl h-10 text-sm"
+   633→   633→            />
+   634→   634→            <select
+   635→   635→              value={lang.proficiency}
+   636→   636→              onChange={(e) => updateLanguage(lang.id, 'proficiency', e.target.value)}
+   637→   637→              className="h-10 rounded-xl border border-gray-200 px-3 text-sm bg-white"
+   638→   638→            >
+   639→   639→              {proficiencyOptions.map((p) => (
+   640→   640→                <option key={p} value={p}>{proficiencyLabels[p]}</option>
+   641→   641→              ))}
+   642→   642→            </select>
+   643→   643→            <Button variant="ghost" size="sm" onClick={() => removeLanguage(lang.id)} className="text-red-500 h-10 w-10 p-0">
+   644→   644→              <Trash2 className="w-3.5 h-3.5" />
+   645→   645→            </Button>
+   646→   646→          </div>
+   647→   647→        ))}
+   648→   648→      </CardContent>
+   649→   649→    </Card>
+   650→   650→  );
+   651→   651→}
+   652→   652→
+   653→   653→function CoursesEditor() {
+   654→   654→  const { currentResumeData, updateResumeField } = useAppStore();
+   655→   655→  const courses = currentResumeData.courses;
+   656→   656→
+   657→   657→  const addCourse = () => {
+   658→   658→    const newCourse: Course = {
+   659→   659→      id: Date.now().toString(),
+   660→   660→      certificate: '',
+   661→   661→      organization: '',
+   662→   662→      date: '',
+   663→   663→    };
+   664→   664→    updateResumeField('courses', [...courses, newCourse]);
+   665→   665→  };
+   666→   666→
+   667→   667→  const updateCourse = (id: string, field: string, value: string) => {
+   668→   668→    updateResumeField('courses', courses.map((c) =>
+   669→   669→      c.id === id ? { ...c, [field]: value } : c
+   670→   670→    ));
+   671→   671→  };
+   672→   672→
+   673→   673→  const removeCourse = (id: string) => {
+   674→   674→    updateResumeField('courses', courses.filter((c) => c.id !== id));
+   675→   675→  };
+   676→   676→
+   677→   677→  return (
+   678→   678→    <Card className="border-0 shadow-md rounded-2xl">
+   679→   679→      <CardContent className="p-6 space-y-4">
+   680→   680→        <div className="flex items-center justify-between">
+   681→   681→          <h3 className="text-lg font-bold flex items-center gap-2">
+   682→   682→            <Award className="w-5 h-5 text-[#0F4C81]" />
+   683→   683→            الدورات والشهادات
+   684→   684→          </h3>
+   685→   685→          <Button onClick={addCourse} size="sm" variant="outline" className="rounded-xl border-[#0F4C81]/20 text-[#0F4C81]">
+   686→   686→            <Plus className="w-4 h-4 ml-1" />
+   687→   687→            إضافة شهادة
+   688→   688→          </Button>
+   689→   689→        </div>
+   690→   690→
+   691→   691→        {courses.length === 0 && (
+   692→   692→          <div className="text-center py-8 text-muted-foreground">
+   693→   693→            <Award className="w-10 h-10 mx-auto mb-2 opacity-30" />
+   694→   694→            <p className="text-sm">لم تتم إضافة شهادات بعد</p>
+   695→   695→          </div>
+   696→   696→        )}
+   697→   697→
+   698→   698→        {courses.map((course, index) => (
+   699→   699→          <div key={course.id} className="border border-gray-100 rounded-xl p-4 space-y-3 bg-gray-50/50">
+   700→   700→            <div className="flex items-center justify-between">
+   701→   701→              <span className="text-sm font-medium text-[#0F4C81]">شهادة {index + 1}</span>
+   702→   702→              <Button variant="ghost" size="sm" onClick={() => removeCourse(course.id)} className="text-red-500 h-7 w-7 p-0">
+   703→   703→                <Trash2 className="w-3.5 h-3.5" />
+   704→   704→              </Button>
+   705→   705→            </div>
+   706→   706→            <div className="grid sm:grid-cols-2 gap-3">
+   707→   707→              <div>
+   708→   708→                <Label className="text-xs">الشهادة</Label>
+   709→   709→                <Input value={course.certificate} onChange={(e) => updateCourse(course.id, 'certificate', e.target.value)} placeholder="اسم الشهادة" className="mt-1 rounded-xl h-10 text-sm" />
+   710→   710→              </div>
+   711→   711→              <div>
+   712→   712→                <Label className="text-xs">الجهة</Label>
+   713→   713→                <Input value={course.organization} onChange={(e) => updateCourse(course.id, 'organization', e.target.value)} placeholder="الجهة المانحة" className="mt-1 rounded-xl h-10 text-sm" />
+   714→   714→              </div>
+   715→   715→              <div>
+   716→   716→                <Label className="text-xs">التاريخ</Label>
+   717→   717→                <Input value={course.date} onChange={(e) => updateCourse(course.id, 'date', e.target.value)} placeholder="يناير 2023" className="mt-1 rounded-xl h-10 text-sm" />
+   718→   718→              </div>
+   719→   719→            </div>
+   720→   720→          </div>
+   721→   721→        ))}
+   722→   722→      </CardContent>
+   723→   723→    </Card>
+   724→   724→  );
+   725→   725→}
+   726→   726→
+   727→   727→function VisionEditor() {
+   728→   728→  const { currentResumeData, updateResumeField } = useAppStore();
+   729→   729→
+   730→   730→  return (
+   731→   731→    <Card className="border-0 shadow-md rounded-2xl">
+   732→   732→      <CardContent className="p-6 space-y-4">
+   733→   733→        <h3 className="text-lg font-bold flex items-center gap-2">
+   734→   734→          <Heart className="w-5 h-5 text-[#0F4C81]" />
+   735→   735→          الرؤية المهنية
+   736→   736→        </h3>
+   737→   737→        <Textarea
+   738→   738→          value={currentResumeData.vision}
+   739→   739→          onChange={(e) => updateResumeField('vision', e.target.value)}
+   740→   740→          placeholder="اكتب رؤيتك المهنية وطموحاتك المستقبلية..."
+   741→   741→          className="min-h-[120px] rounded-xl resize-y"
+   742→   742→        />
+   743→   743→      </CardContent>
+   744→   744→    </Card>
+   745→   745→  );
+   746→   746→}
+   747→   747→
+   748→   748→function MottoEditor() {
+   749→   749→  const { currentResumeData, updateResumeField } = useAppStore();
+   750→   750→
+   751→   751→  return (
+   752→   752→    <Card className="border-0 shadow-md rounded-2xl">
+   753→   753→      <CardContent className="p-6 space-y-4">
+   754→   754→        <h3 className="text-lg font-bold flex items-center gap-2">
+   755→   755→          <Sparkles className="w-5 h-5 text-[#0F4C81]" />
+   756→   756→          الشعار الشخصي
+   757→   757→        </h3>
+   758→   758→        <Textarea
+   759→   759→          value={currentResumeData.personalMotto}
+   760→   760→          onChange={(e) => updateResumeField('personalMotto', e.target.value)}
+   761→   761→          placeholder="اكتب شعارك الشخصي أو مقولتك المفضلة..."
+   762→   762→          className="min-h-[80px] rounded-xl resize-y"
+   763→   763→        />
+   764→   764→      </CardContent>
+   765→   765→    </Card>
+   766→   766→  );
+   767→   767→}
+   768→   768→
+   769→   769→function ClosingEditor() {
+   770→   770→  const { currentResumeData, updateResumeField } = useAppStore();
+   771→   771→
+   772→   772→  return (
+   773→   773→    <Card className="border-0 shadow-md rounded-2xl">
+   774→   774→      <CardContent className="p-6 space-y-4">
+   775→   775→        <h3 className="text-lg font-bold flex items-center gap-2">
+   776→   776→          <FileText className="w-5 h-5 text-[#0F4C81]" />
+   777→   777→          كلمة أخيرة
+   778→   778→        </h3>
+   779→   779→        <Textarea
+   780→   780→          value={currentResumeData.closingWord}
+   781→   781→          onChange={(e) => updateResumeField('closingWord', e.target.value)}
+   782→   782→          placeholder="اكتب كلمة أخيرة تود إضافتها لسيرتك الذاتية..."
+   783→   783→          className="min-h-[80px] rounded-xl resize-y"
+   784→   784→        />
+   785→   785→      </CardContent>
+   786→   786→    </Card>
+   787→   787→  );
+   788→   788→}
+   789→   789→

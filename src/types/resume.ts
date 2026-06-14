@@ -61,6 +61,7 @@ export interface ResumeData {
   vision: string;
   personalMotto: string;
   closingWord: string;
+  font: ResumeFont;
 }
 
 export interface Resume {
@@ -85,6 +86,28 @@ export type PageType = 'landing' | 'auth' | 'dashboard' | 'builder';
 export type AuthMode = 'login' | 'register' | 'forgot';
 export type LanguageType = 'ar' | 'en';
 
+export type ResumeFont = 'cairo' | 'tajawal' | 'amiri' | 'ibm-plex-arabic' | 'noto-kufi' | 'noto-sans-arabic' | 'almarai';
+
+export const fontOptions: { value: ResumeFont; label: string; labelEn: string; family: string }[] = [
+  { value: 'cairo', label: 'القاهرة', labelEn: 'Cairo', family: "'Cairo', sans-serif" },
+  { value: 'tajawal', label: 'تجوال', labelEn: 'Tajawal', family: "'Tajawal', sans-serif" },
+  { value: 'amiri', label: 'أميري', labelEn: 'Amiri', family: "'Amiri', serif" },
+  { value: 'ibm-plex-arabic', label: 'آي بي أم بليكس', labelEn: 'IBM Plex Arabic', family: "'IBM Plex Sans Arabic', sans-serif" },
+  { value: 'noto-kufi', label: 'نوتو كوفي', labelEn: 'Noto Kufi', family: "'Noto Kufi Arabic', sans-serif" },
+  { value: 'noto-sans-arabic', label: 'نوتو سانس', labelEn: 'Noto Sans Arabic', family: "'Noto Sans Arabic', sans-serif" },
+  { value: 'almarai', label: 'المراعي', labelEn: 'Almarai', family: "'Almarai', sans-serif" },
+];
+
+export const fontFamilies: Record<ResumeFont, string> = {
+  cairo: "'Cairo', sans-serif",
+  tajawal: "'Tajawal', sans-serif",
+  amiri: "'Amiri', serif",
+  'ibm-plex-arabic': "'IBM Plex Sans Arabic', sans-serif",
+  'noto-kufi': "'Noto Kufi Arabic', sans-serif",
+  'noto-sans-arabic': "'Noto Sans Arabic', sans-serif",
+  almarai: "'Almarai', sans-serif",
+};
+
 export const defaultResumeData: ResumeData = {
   personalInfo: {
     fullName: '',
@@ -108,6 +131,7 @@ export const defaultResumeData: ResumeData = {
   vision: '',
   personalMotto: '',
   closingWord: '',
+  font: 'cairo',
 };
 
 export const proficiencyLabels: Record<Language['proficiency'], string> = {

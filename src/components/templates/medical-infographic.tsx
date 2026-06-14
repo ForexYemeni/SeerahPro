@@ -1,14 +1,17 @@
 'use client';
 
 import type { ResumeData } from '@/types/resume';
-import { proficiencyLabels } from '@/types/resume';
+import { proficiencyLabels, fontFamilies } from '@/types/resume';
+import type { ResumeFont } from '@/types/resume';
 
 interface TemplateProps {
   data: ResumeData;
 }
 
 export function MedicalInfographicTemplate({ data }: TemplateProps) {
-  const { personalInfo, summary, experiences, education, skills, languages, courses, vision, personalMotto, closingWord } = data;
+  const { personalInfo, summary, experiences, education, skills, languages, courses, vision, personalMotto, closingWord, font } = data;
+
+  const fontFamily = fontFamilies[font || 'cairo'];
 
   const proficiencyWidth: Record<string, string> = {
     native: '100%',
@@ -25,11 +28,15 @@ export function MedicalInfographicTemplate({ data }: TemplateProps) {
         width: '210mm',
         minHeight: '297mm',
         direction: 'rtl',
-        fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+        fontFamily: fontFamily,
         display: 'flex',
         background: '#fff',
         color: '#1F2937',
         overflow: 'hidden',
+        WebkitFontSmoothing: 'antialiased',
+        MozOsxFontSmoothing: 'grayscale',
+        textRendering: 'optimizeLegibility',
+        fontFeatureSettings: '"kern" 1, "liga" 1, "calt" 1',
       }}
     >
       {/* Left Column - Sidebar */}
@@ -44,6 +51,7 @@ export function MedicalInfographicTemplate({ data }: TemplateProps) {
           gap: '6mm',
           position: 'relative',
           overflow: 'hidden',
+          fontFamily: fontFamily,
         }}
       >
         {/* Decorative circles */}
@@ -74,7 +82,7 @@ export function MedicalInfographicTemplate({ data }: TemplateProps) {
                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
               />
             ) : (
-              <span style={{ fontSize: '14mm', fontWeight: 700, opacity: 0.5 }}>
+              <span style={{ fontSize: '14mm', fontWeight: 700, opacity: 0.5, fontFamily: fontFamily }}>
                 {personalInfo.fullName ? personalInfo.fullName[0] : '?'}
               </span>
             )}
@@ -89,7 +97,8 @@ export function MedicalInfographicTemplate({ data }: TemplateProps) {
               fontWeight: 700,
               margin: 0,
               lineHeight: 1.4,
-              letterSpacing: '0.2mm',
+              letterSpacing: '0mm',
+              fontFamily: fontFamily,
             }}
           >
             {personalInfo.fullName || 'الاسم الكامل'}
@@ -100,12 +109,13 @@ export function MedicalInfographicTemplate({ data }: TemplateProps) {
               opacity: 0.85,
               margin: '1.5mm 0 0 0',
               fontWeight: 500,
+              fontFamily: fontFamily,
             }}
           >
             {personalInfo.jobTitle || 'المسمى الوظيفي'}
           </p>
           {personalInfo.jobTitleEn && (
-            <p style={{ fontSize: '2.8mm', opacity: 0.7, margin: '1mm 0 0 0', direction: 'ltr' }}>
+            <p style={{ fontSize: '2.8mm', opacity: 0.7, margin: '1mm 0 0 0', direction: 'ltr', fontFamily: fontFamily }}>
               {personalInfo.jobTitleEn}
             </p>
           )}
@@ -121,8 +131,9 @@ export function MedicalInfographicTemplate({ data }: TemplateProps) {
               textAlign: 'center',
               fontStyle: 'italic',
               fontSize: '2.5mm',
-              lineHeight: 1.6,
+              lineHeight: 1.8,
               borderRight: '1mm solid rgba(255,255,255,0.3)',
+              fontFamily: fontFamily,
             }}
           >
             &ldquo;{personalMotto}&rdquo;
@@ -131,32 +142,32 @@ export function MedicalInfographicTemplate({ data }: TemplateProps) {
 
         {/* Contact Info */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2.5mm' }}>
-          <SectionTitleDark>معلومات التواصل</SectionTitleDark>
+          <SectionTitleDark fontFamily={fontFamily}>معلومات التواصل</SectionTitleDark>
 
           {personalInfo.phone && (
-            <ContactItem icon="&#9742;" text={personalInfo.phone} dir="ltr" />
+            <ContactItem icon="&#9742;" text={personalInfo.phone} dir="ltr" fontFamily={fontFamily} />
           )}
           {personalInfo.email && (
-            <ContactItem icon="&#9993;" text={personalInfo.email} dir="ltr" />
+            <ContactItem icon="&#9993;" text={personalInfo.email} dir="ltr" fontFamily={fontFamily} />
           )}
           {personalInfo.address && (
-            <ContactItem icon="&#9906;" text={personalInfo.address} />
+            <ContactItem icon="&#9906;" text={personalInfo.address} fontFamily={fontFamily} />
           )}
           {personalInfo.nationality && (
-            <ContactItem icon="&#9873;" text={personalInfo.nationality} />
+            <ContactItem icon="&#9873;" text={personalInfo.nationality} fontFamily={fontFamily} />
           )}
           {personalInfo.website && (
-            <ContactItem icon="&#127760;" text={personalInfo.website} dir="ltr" />
+            <ContactItem icon="&#127760;" text={personalInfo.website} dir="ltr" fontFamily={fontFamily} />
           )}
           {personalInfo.linkedin && (
-            <ContactItem icon="in" text={personalInfo.linkedin} dir="ltr" />
+            <ContactItem icon="in" text={personalInfo.linkedin} dir="ltr" fontFamily={fontFamily} />
           )}
         </div>
 
         {/* Personal Traits */}
         {(personalInfo.nationality || personalMotto) && (
           <div>
-            <SectionTitleDark>الصفات الشخصية</SectionTitleDark>
+            <SectionTitleDark fontFamily={fontFamily}>الصفات الشخصية</SectionTitleDark>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.5mm' }}>
               {['ملتزم', 'منظم', 'متطور', 'قيادي', 'متعاون', 'طموح'].map((trait) => (
                 <span
@@ -168,6 +179,7 @@ export function MedicalInfographicTemplate({ data }: TemplateProps) {
                     fontSize: '2.3mm',
                     fontWeight: 500,
                     border: '1px solid rgba(255,255,255,0.2)',
+                    fontFamily: fontFamily,
                   }}
                 >
                   {trait}
@@ -180,13 +192,13 @@ export function MedicalInfographicTemplate({ data }: TemplateProps) {
         {/* Languages */}
         {languages.length > 0 && (
           <div>
-            <SectionTitleDark>اللغات</SectionTitleDark>
+            <SectionTitleDark fontFamily={fontFamily}>اللغات</SectionTitleDark>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2.5mm' }}>
               {languages.map((lang) => (
                 <div key={lang.id}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1mm' }}>
-                    <span style={{ fontSize: '2.5mm', fontWeight: 500 }}>{lang.name || 'لغة'}</span>
-                    <span style={{ fontSize: '2mm', opacity: 0.7 }}>{proficiencyLabels[lang.proficiency]}</span>
+                    <span style={{ fontSize: '2.5mm', fontWeight: 500, fontFamily: fontFamily }}>{lang.name || 'لغة'}</span>
+                    <span style={{ fontSize: '2mm', opacity: 0.7, fontFamily: fontFamily }}>{proficiencyLabels[lang.proficiency]}</span>
                   </div>
                   <div
                     style={{
@@ -224,8 +236,9 @@ export function MedicalInfographicTemplate({ data }: TemplateProps) {
               padding: '3mm',
               textAlign: 'center',
               fontSize: '2.3mm',
-              lineHeight: 1.6,
+              lineHeight: 1.8,
               borderTop: '1px solid rgba(255,255,255,0.2)',
+              fontFamily: fontFamily,
             }}
           >
             {closingWord}
@@ -241,19 +254,23 @@ export function MedicalInfographicTemplate({ data }: TemplateProps) {
           display: 'flex',
           flexDirection: 'column',
           gap: '5mm',
+          fontFamily: fontFamily,
         }}
       >
         {/* Summary */}
         {summary && (
-          <Section>
-            <SectionTitle>النبذة الشخصية</SectionTitle>
+          <Section fontFamily={fontFamily}>
+            <SectionTitle fontFamily={fontFamily}>النبذة الشخصية</SectionTitle>
             <p
               style={{
                 fontSize: '2.8mm',
-                lineHeight: 1.8,
+                lineHeight: 2,
                 color: '#4B5563',
                 margin: 0,
                 textAlign: 'justify',
+                fontFamily: fontFamily,
+                whiteSpace: 'pre-wrap',
+                wordBreak: 'break-word',
               }}
             >
               {summary}
@@ -263,8 +280,8 @@ export function MedicalInfographicTemplate({ data }: TemplateProps) {
 
         {/* Experience */}
         {experiences.length > 0 && (
-          <Section>
-            <SectionTitle>الخبرات المهنية</SectionTitle>
+          <Section fontFamily={fontFamily}>
+            <SectionTitle fontFamily={fontFamily}>الخبرات المهنية</SectionTitle>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '3mm' }}>
               {experiences.map((exp) => (
                 <div
@@ -289,18 +306,18 @@ export function MedicalInfographicTemplate({ data }: TemplateProps) {
                     }}
                   />
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                    <h4 style={{ fontSize: '3mm', fontWeight: 700, color: '#0F4C81', margin: 0 }}>
+                    <h4 style={{ fontSize: '3mm', fontWeight: 700, color: '#0F4C81', margin: 0, fontFamily: fontFamily }}>
                       {exp.jobTitle || 'المسمى الوظيفي'}
                     </h4>
-                    <span style={{ fontSize: '2.2mm', color: '#6B7280', direction: 'ltr' }}>
+                    <span style={{ fontSize: '2.2mm', color: '#6B7280', direction: 'ltr', fontFamily: fontFamily }}>
                       {exp.startDate}{exp.endDate ? ` - ${exp.endDate}` : exp.current ? ' - حتى الآن' : ''}
                     </span>
                   </div>
-                  <p style={{ fontSize: '2.5mm', color: '#1E88E5', fontWeight: 600, margin: '0.5mm 0 0 0' }}>
+                  <p style={{ fontSize: '2.5mm', color: '#1E88E5', fontWeight: 600, margin: '0.5mm 0 0 0', fontFamily: fontFamily }}>
                     {exp.organization || 'الجهة'}
                   </p>
                   {exp.description && (
-                    <p style={{ fontSize: '2.5mm', color: '#4B5563', lineHeight: 1.7, margin: '1mm 0 0 0' }}>
+                    <p style={{ fontSize: '2.5mm', color: '#4B5563', lineHeight: 1.8, margin: '1mm 0 0 0', fontFamily: fontFamily, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
                       {exp.description}
                     </p>
                   )}
@@ -312,8 +329,8 @@ export function MedicalInfographicTemplate({ data }: TemplateProps) {
 
         {/* Skills */}
         {skills.length > 0 && (
-          <Section>
-            <SectionTitle>المهارات</SectionTitle>
+          <Section fontFamily={fontFamily}>
+            <SectionTitle fontFamily={fontFamily}>المهارات</SectionTitle>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2mm' }}>
               {skills.map((skill) => (
                 <div
@@ -324,8 +341,8 @@ export function MedicalInfographicTemplate({ data }: TemplateProps) {
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1mm' }}>
-                    <span style={{ fontSize: '2.5mm', fontWeight: 500 }}>{skill.name || 'مهارة'}</span>
-                    <span style={{ fontSize: '2mm', color: '#6B7280' }}>{skill.level}%</span>
+                    <span style={{ fontSize: '2.5mm', fontWeight: 500, fontFamily: fontFamily }}>{skill.name || 'مهارة'}</span>
+                    <span style={{ fontSize: '2mm', color: '#6B7280', fontFamily: fontFamily }}>{skill.level}%</span>
                   </div>
                   <div
                     style={{
@@ -353,8 +370,8 @@ export function MedicalInfographicTemplate({ data }: TemplateProps) {
 
         {/* Education */}
         {education.length > 0 && (
-          <Section>
-            <SectionTitle>التعليم</SectionTitle>
+          <Section fontFamily={fontFamily}>
+            <SectionTitle fontFamily={fontFamily}>التعليم</SectionTitle>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2.5mm' }}>
               {education.map((edu) => (
                 <div
@@ -367,12 +384,12 @@ export function MedicalInfographicTemplate({ data }: TemplateProps) {
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                    <h4 style={{ fontSize: '2.8mm', fontWeight: 700, color: '#0F4C81', margin: 0 }}>
+                    <h4 style={{ fontSize: '2.8mm', fontWeight: 700, color: '#0F4C81', margin: 0, fontFamily: fontFamily }}>
                       {edu.degree || 'المؤهل'} {edu.major ? `في ${edu.major}` : ''}
                     </h4>
-                    <span style={{ fontSize: '2.2mm', color: '#6B7280' }}>{edu.graduationYear}</span>
+                    <span style={{ fontSize: '2.2mm', color: '#6B7280', fontFamily: fontFamily }}>{edu.graduationYear}</span>
                   </div>
-                  <p style={{ fontSize: '2.4mm', color: '#4B5563', margin: '1mm 0 0 0' }}>
+                  <p style={{ fontSize: '2.4mm', color: '#4B5563', margin: '1mm 0 0 0', fontFamily: fontFamily }}>
                     {edu.university || 'الجامعة'}
                     {edu.grade ? ` | التقدير: ${edu.grade}` : ''}
                   </p>
@@ -384,8 +401,8 @@ export function MedicalInfographicTemplate({ data }: TemplateProps) {
 
         {/* Courses */}
         {courses.length > 0 && (
-          <Section>
-            <SectionTitle>الدورات والشهادات</SectionTitle>
+          <Section fontFamily={fontFamily}>
+            <SectionTitle fontFamily={fontFamily}>الدورات والشهادات</SectionTitle>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2mm' }}>
               {courses.map((course) => (
                 <div
@@ -399,10 +416,10 @@ export function MedicalInfographicTemplate({ data }: TemplateProps) {
                   }}
                 >
                   <div>
-                    <p style={{ fontSize: '2.5mm', fontWeight: 600, margin: 0 }}>{course.certificate || 'الشهادة'}</p>
-                    <p style={{ fontSize: '2.2mm', color: '#6B7280', margin: '0.5mm 0 0 0' }}>{course.organization}</p>
+                    <p style={{ fontSize: '2.5mm', fontWeight: 600, margin: 0, fontFamily: fontFamily }}>{course.certificate || 'الشهادة'}</p>
+                    <p style={{ fontSize: '2.2mm', color: '#6B7280', margin: '0.5mm 0 0 0', fontFamily: fontFamily }}>{course.organization}</p>
                   </div>
-                  <span style={{ fontSize: '2.2mm', color: '#6B7280' }}>{course.date}</span>
+                  <span style={{ fontSize: '2.2mm', color: '#6B7280', fontFamily: fontFamily }}>{course.date}</span>
                 </div>
               ))}
             </div>
@@ -411,18 +428,21 @@ export function MedicalInfographicTemplate({ data }: TemplateProps) {
 
         {/* Vision */}
         {vision && (
-          <Section>
-            <SectionTitle>الرؤية المهنية</SectionTitle>
+          <Section fontFamily={fontFamily}>
+            <SectionTitle fontFamily={fontFamily}>الرؤية المهنية</SectionTitle>
             <p
               style={{
                 fontSize: '2.7mm',
-                lineHeight: 1.7,
+                lineHeight: 1.8,
                 color: '#4B5563',
                 margin: 0,
                 background: '#F8FBFF',
                 padding: '3mm 4mm',
                 borderRadius: '2mm',
                 borderRight: '1.5mm solid #42A5F5',
+                fontFamily: fontFamily,
+                whiteSpace: 'pre-wrap',
+                wordBreak: 'break-word',
               }}
             >
               {vision}
@@ -439,11 +459,11 @@ export function MedicalInfographicTemplate({ data }: TemplateProps) {
 
 // Helper components
 
-function Section({ children }: { children: React.ReactNode }) {
-  return <div>{children}</div>;
+function Section({ children, fontFamily }: { children: React.ReactNode; fontFamily: string }) {
+  return <div style={{ fontFamily: fontFamily }}>{children}</div>;
 }
 
-function SectionTitle({ children }: { children: React.ReactNode }) {
+function SectionTitle({ children, fontFamily }: { children: React.ReactNode; fontFamily: string }) {
   return (
     <h2
       style={{
@@ -456,6 +476,8 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
         display: 'flex',
         alignItems: 'center',
         gap: '2mm',
+        fontFamily: fontFamily,
+        letterSpacing: '0mm',
       }}
     >
       <span
@@ -472,7 +494,7 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
   );
 }
 
-function SectionTitleDark({ children }: { children: React.ReactNode }) {
+function SectionTitleDark({ children, fontFamily }: { children: React.ReactNode; fontFamily: string }) {
   return (
     <h3
       style={{
@@ -481,7 +503,8 @@ function SectionTitleDark({ children }: { children: React.ReactNode }) {
         marginBottom: '2mm',
         paddingBottom: '1mm',
         borderBottom: '1px solid rgba(255,255,255,0.2)',
-        letterSpacing: '0.3mm',
+        letterSpacing: '0mm',
+        fontFamily: fontFamily,
       }}
     >
       {children}
@@ -489,7 +512,7 @@ function SectionTitleDark({ children }: { children: React.ReactNode }) {
   );
 }
 
-function ContactItem({ icon, text, dir }: { icon: string; text: string; dir?: string }) {
+function ContactItem({ icon, text, dir, fontFamily }: { icon: string; text: string; dir?: string; fontFamily: string }) {
   return (
     <div
       style={{
@@ -497,6 +520,7 @@ function ContactItem({ icon, text, dir }: { icon: string; text: string; dir?: st
         alignItems: 'center',
         gap: '2mm',
         fontSize: '2.4mm',
+        fontFamily: fontFamily,
       }}
     >
       <span
@@ -515,7 +539,7 @@ function ContactItem({ icon, text, dir }: { icon: string; text: string; dir?: st
       >
         {icon}
       </span>
-      <span style={{ wordBreak: 'break-all', direction: dir || 'rtl' as const }}>{text}</span>
+      <span style={{ wordBreak: 'break-all', direction: (dir || 'rtl') as 'ltr' | 'rtl', fontFamily: fontFamily }}>{text}</span>
     </div>
   );
 }

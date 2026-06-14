@@ -12,15 +12,15 @@ import { Progress } from '@/components/ui/progress';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import {
-  ArrowRight, Save, Download, Image, Eye, EyeOff, Plus, Trash2,
+  ArrowRight, Save, Download, Eye, EyeOff, Plus, Trash2,
   User, Briefcase, GraduationCap, Wrench, Globe, Award, Heart, MessageSquare, Sparkles,
-  FileText, ChevronLeft, ChevronDown
+  FileText, ChevronLeft, Type, Palette
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { MedicalInfographicTemplate } from '@/components/templates/medical-infographic';
 import { ResumeExporter } from '@/components/builder/resume-exporter';
-import type { Experience, Education, Skill, Language, Course } from '@/types/resume';
-import { proficiencyLabels } from '@/types/resume';
+import type { Experience, Education, Skill, Language, Course, ResumeFont } from '@/types/resume';
+import { proficiencyLabels, fontOptions, fontFamilies } from '@/types/resume';
 
 export function BuilderPage() {
   const {
@@ -62,16 +62,17 @@ export function BuilderPage() {
   };
 
   const sections = [
-    { id: 'personal', label: 'المعلومات الشخصية', icon: <User className="w-4 h-4" /> },
-    { id: 'summary', label: 'النبذة الشخصية', icon: <MessageSquare className="w-4 h-4" /> },
-    { id: 'experience', label: 'الخبرات المهنية', icon: <Briefcase className="w-4 h-4" /> },
+    { id: 'personal', label: 'الشخصية', icon: <User className="w-4 h-4" /> },
+    { id: 'summary', label: 'النبذة', icon: <MessageSquare className="w-4 h-4" /> },
+    { id: 'experience', label: 'الخبرات', icon: <Briefcase className="w-4 h-4" /> },
     { id: 'education', label: 'التعليم', icon: <GraduationCap className="w-4 h-4" /> },
     { id: 'skills', label: 'المهارات', icon: <Wrench className="w-4 h-4" /> },
     { id: 'languages', label: 'اللغات', icon: <Globe className="w-4 h-4" /> },
-    { id: 'courses', label: 'الدورات والشهادات', icon: <Award className="w-4 h-4" /> },
-    { id: 'vision', label: 'الرؤية المهنية', icon: <Heart className="w-4 h-4" /> },
-    { id: 'motto', label: 'الشعار الشخصي', icon: <Sparkles className="w-4 h-4" /> },
-    { id: 'closing', label: 'كلمة أخيرة', icon: <FileText className="w-4 h-4" /> },
+    { id: 'courses', label: 'الدورات', icon: <Award className="w-4 h-4" /> },
+    { id: 'vision', label: 'الرؤية', icon: <Heart className="w-4 h-4" /> },
+    { id: 'motto', label: 'الشعار', icon: <Sparkles className="w-4 h-4" /> },
+    { id: 'closing', label: 'الخاتمة', icon: <FileText className="w-4 h-4" /> },
+    { id: 'font', label: 'الخط', icon: <Type className="w-4 h-4" /> },
   ];
 
   return (
@@ -79,7 +80,7 @@ export function BuilderPage() {
       {/* Builder Header */}
       <header className="sticky top-0 z-50 glass border-b border-white/20">
         <div className="px-3 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-14">
+          <div className="flex items-center justify-between h-12 sm:h-14">
             <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
               <Button variant="ghost" size="sm" onClick={async () => {
                 await handleSave();
@@ -126,7 +127,7 @@ export function BuilderPage() {
           <div className="max-w-2xl mx-auto p-3 sm:p-6">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
               <div className="overflow-x-auto -mx-3 px-3 sm:mx-0 sm:px-0">
-                <TabsList className="w-max min-w-full flex gap-1 bg-white rounded-2xl p-1.5 sm:p-2 shadow-md mb-4 sm:mb-6 h-auto">
+                <TabsList className="w-max min-w-full flex gap-0.5 bg-white rounded-2xl p-1 sm:p-1.5 shadow-md mb-4 sm:mb-6 h-auto">
                   {sections.map((section) => (
                     <TabsTrigger
                       key={section.id}
@@ -134,7 +135,7 @@ export function BuilderPage() {
                       className="flex items-center gap-1 text-[10px] sm:text-xs rounded-xl px-2 sm:px-3 py-1.5 sm:py-2 data-[state=active]:bg-[#0F4C81] data-[state=active]:text-white whitespace-nowrap"
                     >
                       {section.icon}
-                      <span className="hidden xs:inline sm:inline">{section.label}</span>
+                      <span>{section.label}</span>
                     </TabsTrigger>
                   ))}
                 </TabsList>
@@ -170,6 +171,9 @@ export function BuilderPage() {
               <TabsContent value="closing">
                 <ClosingEditor />
               </TabsContent>
+              <TabsContent value="font">
+                <FontSelector />
+              </TabsContent>
             </Tabs>
           </div>
         </div>
@@ -179,6 +183,24 @@ export function BuilderPage() {
           <div className="hidden lg:block lg:w-1/2 border-r border-gray-200 bg-gray-100 overflow-y-auto">
             <div className="p-6 flex justify-center">
               <div className="transform scale-[0.6] origin-top-right">
+                <MedicalInfographicTemplate data={currentResumeData} />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Preview Panel - Mobile (full screen overlay) */}
+        {showPreview && (
+          <div className="lg:hidden fixed inset-0 z-40 bg-gray-100 overflow-y-auto pt-12">
+            <div className="sticky top-0 z-50 bg-white/80 backdrop-blur-sm border-b p-2 flex items-center justify-between">
+              <span className="text-sm font-medium text-[#0F4C81]">معاينة السيرة الذاتية</span>
+              <Button variant="ghost" size="sm" onClick={() => setShowPreview(false)} className="h-8 px-3">
+                <EyeOff className="w-4 h-4 ml-1" />
+                إغلاق
+              </Button>
+            </div>
+            <div className="p-2 flex justify-center">
+              <div className="transform scale-[0.35] origin-top-right">
                 <MedicalInfographicTemplate data={currentResumeData} />
               </div>
             </div>
@@ -201,6 +223,97 @@ export function BuilderPage() {
         />
       )}
     </div>
+  );
+}
+
+// --- Font Selector Component ---
+
+function FontSelector() {
+  const { currentResumeData, updateResumeField } = useAppStore();
+  const currentFont = currentResumeData.font || 'cairo';
+
+  const setFont = (font: ResumeFont) => {
+    updateResumeField('font', font);
+  };
+
+  return (
+    <Card className="border-0 shadow-md rounded-2xl">
+      <CardContent className="p-4 sm:p-6 space-y-5">
+        <h3 className="text-base sm:text-lg font-bold flex items-center gap-2">
+          <Type className="w-5 h-5 text-[#0F4C81]" />
+          اختيار الخط
+        </h3>
+        <p className="text-sm text-muted-foreground">
+          اختر الخط المناسب لسيرتك الذاتية. الخط يؤثر على مظهر السيرة بالكامل ويتم تطبيقه فوراً.
+        </p>
+
+        <div className="space-y-3">
+          {fontOptions.map((font) => (
+            <button
+              key={font.value}
+              onClick={() => setFont(font.value)}
+              className={`w-full text-right p-4 rounded-2xl border-2 transition-all ${
+                currentFont === font.value
+                  ? 'border-[#0F4C81] bg-[#0F4C81]/5 shadow-md'
+                  : 'border-gray-100 bg-white hover:border-gray-200 hover:shadow-sm'
+              }`}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${
+                    currentFont === font.value ? 'border-[#0F4C81]' : 'border-gray-300'
+                  }`}>
+                    {currentFont === font.value && (
+                      <div className="w-2 h-2 rounded-full bg-[#0F4C81]" />
+                    )}
+                  </div>
+                  <span className="font-medium text-sm">{font.label}</span>
+                </div>
+                <span className="text-xs text-muted-foreground" style={{ fontFamily: font.family }}>
+                  {font.labelEn}
+                </span>
+              </div>
+              {/* Font Preview */}
+              <div
+                className="text-lg leading-relaxed text-gray-700"
+                style={{ fontFamily: font.family }}
+              >
+                بسم الله الرحمن الرحيم
+              </div>
+              <div
+                className="text-sm text-gray-500 mt-1"
+                style={{ fontFamily: font.family }}
+              >
+                محمد أحمد العلي - ممرض متخصص
+              </div>
+              <div
+                className="text-xs text-gray-400 mt-1"
+                style={{ fontFamily: font.family }}
+              >
+                الخبرات المهنية | التعليم | المهارات
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {/* Current font preview */}
+        <div className="bg-gradient-to-br from-[#0F4C81]/5 to-[#42A5F5]/5 rounded-2xl p-4 border border-[#0F4C81]/10">
+          <p className="text-xs text-muted-foreground mb-2">معاينة الخط المختار:</p>
+          <div style={{ fontFamily: fontFamilies[currentFont] }} className="space-y-2">
+            <p className="text-xl font-bold text-[#0F4C81]">محمد أحمد العلي</p>
+            <p className="text-sm text-[#1E88E5] font-medium">ممرض متخصص - Bachelor of Nursing</p>
+            <p className="text-xs text-gray-600 leading-relaxed">
+              ممرض متخصص بخبرة تزيد عن 5 سنوات في مجال الرعاية الصحية. أتميز بمهارات التواصل الفعال والعمل الجماعي والقدرة على اتخاذ القرارات السريعة في الحالات الطارئة.
+            </p>
+            <div className="flex gap-2 flex-wrap">
+              <span className="text-[10px] bg-[#0F4C81]/10 text-[#0F4C81] px-2 py-0.5 rounded-full">القيادة</span>
+              <span className="text-[10px] bg-[#0F4C81]/10 text-[#0F4C81] px-2 py-0.5 rounded-full">التواصل</span>
+              <span className="text-[10px] bg-[#0F4C81]/10 text-[#0F4C81] px-2 py-0.5 rounded-full">التنظيم</span>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
 
@@ -310,8 +423,8 @@ function SummaryEditor() {
 
   return (
     <Card className="border-0 shadow-md rounded-2xl">
-      <CardContent className="p-6 space-y-4">
-        <h3 className="text-lg font-bold flex items-center gap-2">
+      <CardContent className="p-4 sm:p-6 space-y-4">
+        <h3 className="text-base sm:text-lg font-bold flex items-center gap-2">
           <MessageSquare className="w-5 h-5 text-[#0F4C81]" />
           النبذة الشخصية
         </h3>
@@ -355,9 +468,9 @@ function ExperienceEditor() {
 
   return (
     <Card className="border-0 shadow-md rounded-2xl">
-      <CardContent className="p-6 space-y-4">
+      <CardContent className="p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-bold flex items-center gap-2">
+          <h3 className="text-base sm:text-lg font-bold flex items-center gap-2">
             <Briefcase className="w-5 h-5 text-[#0F4C81]" />
             الخبرات المهنية
           </h3>
@@ -375,14 +488,14 @@ function ExperienceEditor() {
         )}
 
         {experiences.map((exp, index) => (
-          <div key={exp.id} className="border border-gray-100 rounded-xl p-4 space-y-3 bg-gray-50/50">
+          <div key={exp.id} className="border border-gray-100 rounded-xl p-3 sm:p-4 space-y-3 bg-gray-50/50">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-[#0F4C81]">خبرة {index + 1}</span>
               <Button variant="ghost" size="sm" onClick={() => removeExperience(exp.id)} className="text-red-500 h-7 w-7 p-0">
                 <Trash2 className="w-3.5 h-3.5" />
               </Button>
             </div>
-            <div className="grid sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label className="text-xs">الجهة</Label>
                 <Input value={exp.organization} onChange={(e) => updateExperience(exp.id, 'organization', e.target.value)} placeholder="اسم الجهة" className="mt-1 rounded-xl h-10 text-sm" />
@@ -444,9 +557,9 @@ function EducationEditor() {
 
   return (
     <Card className="border-0 shadow-md rounded-2xl">
-      <CardContent className="p-6 space-y-4">
+      <CardContent className="p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-bold flex items-center gap-2">
+          <h3 className="text-base sm:text-lg font-bold flex items-center gap-2">
             <GraduationCap className="w-5 h-5 text-[#0F4C81]" />
             التعليم
           </h3>
@@ -464,14 +577,14 @@ function EducationEditor() {
         )}
 
         {education.map((edu, index) => (
-          <div key={edu.id} className="border border-gray-100 rounded-xl p-4 space-y-3 bg-gray-50/50">
+          <div key={edu.id} className="border border-gray-100 rounded-xl p-3 sm:p-4 space-y-3 bg-gray-50/50">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-[#0F4C81]">مؤهل {index + 1}</span>
               <Button variant="ghost" size="sm" onClick={() => removeEducation(edu.id)} className="text-red-500 h-7 w-7 p-0">
                 <Trash2 className="w-3.5 h-3.5" />
               </Button>
             </div>
-            <div className="grid sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label className="text-xs">المؤهل</Label>
                 <Input value={edu.degree} onChange={(e) => updateEducation(edu.id, 'degree', e.target.value)} placeholder="بكالوريوس" className="mt-1 rounded-xl h-10 text-sm" />
@@ -525,9 +638,9 @@ function SkillsEditor() {
 
   return (
     <Card className="border-0 shadow-md rounded-2xl">
-      <CardContent className="p-6 space-y-4">
+      <CardContent className="p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-bold flex items-center gap-2">
+          <h3 className="text-base sm:text-lg font-bold flex items-center gap-2">
             <Wrench className="w-5 h-5 text-[#0F4C81]" />
             المهارات
           </h3>
@@ -545,7 +658,7 @@ function SkillsEditor() {
         )}
 
         {skills.map((skill) => (
-          <div key={skill.id} className="border border-gray-100 rounded-xl p-4 bg-gray-50/50 space-y-3">
+          <div key={skill.id} className="border border-gray-100 rounded-xl p-3 sm:p-4 bg-gray-50/50 space-y-3">
             <div className="flex items-center gap-3">
               <Input
                 value={skill.name}
@@ -604,9 +717,9 @@ function LanguagesEditor() {
 
   return (
     <Card className="border-0 shadow-md rounded-2xl">
-      <CardContent className="p-6 space-y-4">
+      <CardContent className="p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-bold flex items-center gap-2">
+          <h3 className="text-base sm:text-lg font-bold flex items-center gap-2">
             <Globe className="w-5 h-5 text-[#0F4C81]" />
             اللغات
           </h3>
@@ -624,7 +737,7 @@ function LanguagesEditor() {
         )}
 
         {languages.map((lang) => (
-          <div key={lang.id} className="flex items-center gap-3 border border-gray-100 rounded-xl p-3 bg-gray-50/50">
+          <div key={lang.id} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 border border-gray-100 rounded-xl p-3 bg-gray-50/50">
             <Input
               value={lang.name}
               onChange={(e) => updateLanguage(lang.id, 'name', e.target.value)}
@@ -634,13 +747,13 @@ function LanguagesEditor() {
             <select
               value={lang.proficiency}
               onChange={(e) => updateLanguage(lang.id, 'proficiency', e.target.value)}
-              className="h-10 rounded-xl border border-gray-200 px-3 text-sm bg-white"
+              className="h-10 rounded-xl border border-gray-200 px-3 text-sm bg-white w-full sm:w-auto"
             >
               {proficiencyOptions.map((p) => (
                 <option key={p} value={p}>{proficiencyLabels[p]}</option>
               ))}
             </select>
-            <Button variant="ghost" size="sm" onClick={() => removeLanguage(lang.id)} className="text-red-500 h-10 w-10 p-0">
+            <Button variant="ghost" size="sm" onClick={() => removeLanguage(lang.id)} className="text-red-500 h-10 w-10 p-0 self-end sm:self-auto">
               <Trash2 className="w-3.5 h-3.5" />
             </Button>
           </div>
@@ -676,9 +789,9 @@ function CoursesEditor() {
 
   return (
     <Card className="border-0 shadow-md rounded-2xl">
-      <CardContent className="p-6 space-y-4">
+      <CardContent className="p-4 sm:p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-bold flex items-center gap-2">
+          <h3 className="text-base sm:text-lg font-bold flex items-center gap-2">
             <Award className="w-5 h-5 text-[#0F4C81]" />
             الدورات والشهادات
           </h3>
@@ -696,14 +809,14 @@ function CoursesEditor() {
         )}
 
         {courses.map((course, index) => (
-          <div key={course.id} className="border border-gray-100 rounded-xl p-4 space-y-3 bg-gray-50/50">
+          <div key={course.id} className="border border-gray-100 rounded-xl p-3 sm:p-4 space-y-3 bg-gray-50/50">
             <div className="flex items-center justify-between">
               <span className="text-sm font-medium text-[#0F4C81]">شهادة {index + 1}</span>
               <Button variant="ghost" size="sm" onClick={() => removeCourse(course.id)} className="text-red-500 h-7 w-7 p-0">
                 <Trash2 className="w-3.5 h-3.5" />
               </Button>
             </div>
-            <div className="grid sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <Label className="text-xs">الشهادة</Label>
                 <Input value={course.certificate} onChange={(e) => updateCourse(course.id, 'certificate', e.target.value)} placeholder="اسم الشهادة" className="mt-1 rounded-xl h-10 text-sm" />
@@ -729,8 +842,8 @@ function VisionEditor() {
 
   return (
     <Card className="border-0 shadow-md rounded-2xl">
-      <CardContent className="p-6 space-y-4">
-        <h3 className="text-lg font-bold flex items-center gap-2">
+      <CardContent className="p-4 sm:p-6 space-y-4">
+        <h3 className="text-base sm:text-lg font-bold flex items-center gap-2">
           <Heart className="w-5 h-5 text-[#0F4C81]" />
           الرؤية المهنية
         </h3>
@@ -750,8 +863,8 @@ function MottoEditor() {
 
   return (
     <Card className="border-0 shadow-md rounded-2xl">
-      <CardContent className="p-6 space-y-4">
-        <h3 className="text-lg font-bold flex items-center gap-2">
+      <CardContent className="p-4 sm:p-6 space-y-4">
+        <h3 className="text-base sm:text-lg font-bold flex items-center gap-2">
           <Sparkles className="w-5 h-5 text-[#0F4C81]" />
           الشعار الشخصي
         </h3>
@@ -771,8 +884,8 @@ function ClosingEditor() {
 
   return (
     <Card className="border-0 shadow-md rounded-2xl">
-      <CardContent className="p-6 space-y-4">
-        <h3 className="text-lg font-bold flex items-center gap-2">
+      <CardContent className="p-4 sm:p-6 space-y-4">
+        <h3 className="text-base sm:text-lg font-bold flex items-center gap-2">
           <FileText className="w-5 h-5 text-[#0F4C81]" />
           كلمة أخيرة
         </h3>

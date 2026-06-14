@@ -5,13 +5,28 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
-  X, Download, FileText, ImageIcon, Loader2, CheckCircle2, Monitor, Printer
+  X, Download, FileText, Loader2, CheckCircle2, Monitor, Printer
 } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface ResumeExporterProps {
   onClose: () => void;
   resumeRef: RefObject<HTMLDivElement | null>;
+}
+
+// Wait for fonts to be loaded before capturing
+async function waitForFonts() {
+  try {
+    // Check if the Font Loading API is available
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+      // Additional delay to ensure fonts are fully rendered
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+  } catch {
+    // Fallback delay
+    await new Promise(resolve => setTimeout(resolve, 1000));
+  }
 }
 
 export function ResumeExporter({ onClose, resumeRef }: ResumeExporterProps) {
@@ -27,11 +42,20 @@ export function ResumeExporter({ onClose, resumeRef }: ResumeExporterProps) {
 
     setExporting(true);
     try {
+      // Wait for fonts to load
+      await waitForFonts();
+
       const html2canvas = (await import('html2canvas')).default;
       const jsPDF = (await import('jspdf')).default;
 
-      // Hide the preview panel temporarily to get the raw template
-      // Use a higher scale for better quality
+      // Make element visible temporarily for better rendering
+      const originalStyle = element.style.cssText;
+      element.style.position = 'absolute';
+      element.style.left = '0';
+      element.style.top = '0';
+      element.style.zIndex = '-1';
+      element.style.opacity = '1';
+
       const canvas = await html2canvas(element, {
         scale: 3,
         useCORS: true,
@@ -40,7 +64,19 @@ export function ResumeExporter({ onClose, resumeRef }: ResumeExporterProps) {
         logging: false,
         width: element.scrollWidth,
         height: element.scrollHeight,
+        onclone: (clonedDoc) => {
+          // Ensure fonts are loaded in the cloned document
+          const clonedElement = clonedDoc.querySelector('.a4-page');
+          if (clonedElement) {
+            // Force re-render to apply fonts
+            (clonedElement as HTMLElement).style.opacity = '1';
+            (clonedElement as HTMLElement).style.transform = 'none';
+          }
+        }
       });
+
+      // Restore original style
+      element.style.cssText = originalStyle;
 
       const imgData = canvas.toDataURL('image/png', 1.0);
 
@@ -80,7 +116,7 @@ export function ResumeExporter({ onClose, resumeRef }: ResumeExporterProps) {
       const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       const filename = `seerahpro-resume-${dateStr}.pdf`;
 
-      // Download the PDF
+      // Download the PDF - use save() which triggers browser download
       pdf.save(filename);
       toast.success('تم تنزيل ملف PDF بنجاح!');
     } catch (error) {
@@ -100,38 +136,76 @@ export function ResumeExporter({ onClose, resumeRef }: ResumeExporterProps) {
 
     setExporting(true);
     try {
+      // Wait for fonts to load
+      await waitForFonts();
+
       const html2canvas = (await import('html2canvas')).default;
 
+      // Make element visible temporarily
+      const originalStyle = element.style.cssText;
+      element.style.position = 'absolute';
+      element.style.left = '0';
+      element.style.top = '0';
+      element.style.zIndex = '-1';
+      element.style.opacity = '1';
+
       const canvas = await html2canvas(element, {
-        scale: 3, // 3x for high quality (effective ~300 DPI at A4)
+        scale: 3,
         useCORS: true,
         allowTaint: true,
         backgroundColor: format === 'png' ? undefined : '#ffffff',
         logging: false,
         width: element.scrollWidth,
         height: element.scrollHeight,
+        onclone: (clonedDoc) => {
+          const clonedElement = clonedDoc.querySelector('.a4-page');
+          if (clonedElement) {
+            (clonedElement as HTMLElement).style.opacity = '1';
+            (clonedElement as HTMLElement).style.transform = 'none';
+          }
+        }
       });
+
+      // Restore original style
+      element.style.cssText = originalStyle;
 
       // Generate filename with current date
       const now = new Date();
       const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       const filename = `seerahpro-resume-${dateStr}.${format}`;
 
-      // Create a download link and trigger download
-      const link = document.createElement('a');
-      link.download = filename;
-      link.href = canvas.toDataURL(format === 'png' ? 'image/png' : 'image/jpeg', 1.0);
+      // Create blob and trigger download
+      const mimeType = format === 'png' ? 'image/png' : 'image/jpeg';
+      const quality = format === 'jpeg' ? 0.95 : undefined;
 
-      // Append to body, click, and remove (needed for Firefox)
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          toast.error('حدث خطأ أثناء إنشاء الصورة');
+          return;
+        }
 
-      toast.success(`تم تنزيل الصورة بصيغة ${format.toUpperCase()} بنجاح!`);
+        // Create object URL and trigger download
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+
+        // Append to body, click, and cleanup
+        document.body.appendChild(link);
+        link.click();
+
+        // Cleanup after a short delay
+        setTimeout(() => {
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+        }, 100);
+
+        toast.success(`تم تنزيل الصورة بصيغة ${format.toUpperCase()} بنجاح!`);
+        setExporting(false);
+      }, mimeType, quality);
     } catch (error) {
       console.error('Image export error:', error);
       toast.error('حدث خطأ أثناء تصدير الصورة');
-    } finally {
       setExporting(false);
     }
   };
@@ -181,7 +255,7 @@ export function ResumeExporter({ onClose, resumeRef }: ResumeExporterProps) {
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
             >
-              <ImageIcon className="w-4 h-4 sm:w-5 sm:h-5" />
+              <Monitor className="w-4 h-4 sm:w-5 sm:h-5" />
               صورة
             </button>
           </div>
@@ -198,7 +272,7 @@ export function ResumeExporter({ onClose, resumeRef }: ResumeExporterProps) {
                       </div>
                       <div>
                         <p className="font-medium text-sm">PDF جاهز للطباعة</p>
-                        <p className="text-xs text-muted-foreground">حجم A4 | جودة عالية</p>
+                        <p className="text-xs text-muted-foreground">حجم A4 | جودة عالية | خطوط احترافية</p>
                       </div>
                     </div>
 
@@ -209,7 +283,7 @@ export function ResumeExporter({ onClose, resumeRef }: ResumeExporterProps) {
                       </div>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <CheckCircle2 className="w-3.5 h-3.5 text-green-500 shrink-0" />
-                        دعم كامل للغة العربية
+                        دعم كامل للغة العربية مع خطوط احترافية
                       </div>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <CheckCircle2 className="w-3.5 h-3.5 text-green-500 shrink-0" />
@@ -253,7 +327,7 @@ export function ResumeExporter({ onClose, resumeRef }: ResumeExporterProps) {
                       </div>
                       <div>
                         <p className="font-medium text-sm">صورة عالية الجودة</p>
-                        <p className="text-xs text-muted-foreground">4K Quality | 300 DPI</p>
+                        <p className="text-xs text-muted-foreground">4K Quality | 300 DPI | خطوط احترافية</p>
                       </div>
                     </div>
 
@@ -265,6 +339,10 @@ export function ResumeExporter({ onClose, resumeRef }: ResumeExporterProps) {
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <CheckCircle2 className="w-3.5 h-3.5 text-green-500 shrink-0" />
                         دعم PNG و JPEG
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-green-500 shrink-0" />
+                        خطوط عربية احترافية
                       </div>
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <CheckCircle2 className="w-3.5 h-3.5 text-green-500 shrink-0" />

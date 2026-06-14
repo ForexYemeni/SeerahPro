@@ -483,7 +483,7 @@ export function DashboardPage() {
       {/* Footer */}
       <footer className="border-t border-gray-100 py-4 mt-auto">
         <div className="max-w-7xl mx-auto px-4 text-center text-xs text-muted-foreground">
-          © 2024 سيرة برو | SeerahPro. جميع الحقوق محفوظة.
+          © {new Date().getFullYear()} سيرة برو | SeerahPro. جميع الحقوق محفوظة.
         </div>
       </footer>
     </div>

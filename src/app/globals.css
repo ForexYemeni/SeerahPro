@@ -1,3 +1,6 @@
+/* Professional Arabic Fonts - Google Fonts CDN */
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Tajawal:wght@300;400;500;700;800;900&family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Noto+Kufi+Arabic:wght@300;400;500;600;700;800;900&family=Noto+Sans+Arabic:wght@300;400;500;600;700;800;900&family=Almarai:wght@300;400;700;800&display=swap');
+
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -218,9 +221,32 @@
 
 /* Resume template print styles */
 .resume-preview {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: 'Cairo', 'Tajawal', 'Noto Sans Arabic', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern" 1, "liga" 1;
+}
+
+/* Font families for resume templates */
+.font-cairo { font-family: 'Cairo', sans-serif !important; }
+.font-tajawal { font-family: 'Tajawal', sans-serif !important; }
+.font-amiri { font-family: 'Amiri', serif !important; }
+.font-ibm-plex-arabic { font-family: 'IBM Plex Sans Arabic', sans-serif !important; }
+.font-noto-kufi { font-family: 'Noto Kufi Arabic', sans-serif !important; }
+.font-noto-sans-arabic { font-family: 'Noto Sans Arabic', sans-serif !important; }
+.font-almarai { font-family: 'Almarai', sans-serif !important; }
+
+/* Arabic text optimization */
+[lang="ar"] {
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+[lang="ar"] * {
+  letter-spacing: 0 !important;
 }
 
 /* Progress bar animation */

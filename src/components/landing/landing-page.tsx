@@ -585,7 +585,7 @@ function Footer() {
         </div>
 
         <div className="border-t border-gray-800 pt-8 text-center text-sm text-gray-500">
-          <p>© 2024 سيرة برو | SeerahPro. جميع الحقوق محفوظة.</p>
+          <p>© {new Date().getFullYear()} سيرة برو | SeerahPro. جميع الحقوق محفوظة.</p>
         </div>
       </div>
     </footer>
