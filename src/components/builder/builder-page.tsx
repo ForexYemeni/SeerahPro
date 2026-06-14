@@ -179,26 +179,18 @@ export function BuilderPage() {
           <div className="hidden lg:block lg:w-1/2 border-r border-gray-200 bg-gray-100 overflow-y-auto">
             <div className="p-6 flex justify-center">
               <div className="transform scale-[0.6] origin-top-right">
-                <div ref={resumeRef}>
-                  <MedicalInfographicTemplate data={currentResumeData} />
-                </div>
+                <MedicalInfographicTemplate data={currentResumeData} />
               </div>
             </div>
           </div>
         )}
+      </div>
 
-        {/* Preview Panel - Mobile (Full screen overlay) */}
-        {showPreview && (
-          <div className="lg:hidden fixed inset-0 z-40 bg-gray-100 overflow-y-auto pt-14">
-            <div className="p-2 sm:p-4 flex justify-center">
-              <div className="transform scale-[0.4] sm:scale-[0.55] origin-top-right">
-                <div ref={resumeRef}>
-                  <MedicalInfographicTemplate data={currentResumeData} />
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+      {/* Hidden template for export (always rendered off-screen for PDF/image export) */}
+      <div style={{ position: 'fixed', left: '-9999px', top: 0 }} aria-hidden="true">
+        <div ref={resumeRef}>
+          <MedicalInfographicTemplate data={currentResumeData} />
+        </div>
       </div>
 
       {/* Export Dialog */}
