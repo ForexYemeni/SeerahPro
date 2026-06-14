@@ -7,7 +7,7 @@ async function ensureUser(userId: string) {
     user = await db.user.create({
       data: {
         id: userId,
-        email: `demo-${userId}@cvpro.com`,
+        email: `demo-${userId}@seerahpro.com`,
         name: 'مستخدم تجريبي',
       },
     });

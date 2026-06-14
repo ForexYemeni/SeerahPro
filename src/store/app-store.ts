@@ -123,7 +123,7 @@ export const useAppStore = create<AppState>()(
         }),
     }),
     {
-      name: 'cv-master-pro-storage',
+      name: 'seerahpro-storage',
       partialize: (state) => ({
         user: state.user,
         isAuthenticated: state.isAuthenticated,

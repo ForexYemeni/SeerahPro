@@ -74,7 +74,7 @@ function Navbar({ onGetStarted, onLogin }: { onGetStarted: () => void; onLogin: 
             <div className="w-10 h-10 bg-gradient-to-br from-[#0F4C81] to-[#42A5F5] rounded-xl flex items-center justify-center">
               <FileText className="w-6 h-6 text-white" />
             </div>
-            <span className="text-xl font-bold gradient-text">CV Master Pro</span>
+            <span className="text-xl font-bold gradient-text">سيرة برو</span>
           </div>
 
           <div className="hidden md:flex items-center gap-8">
@@ -459,7 +459,7 @@ function TestimonialsSection() {
             ماذا يقول <span className="gradient-text">مستخدمونا</span>
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            آلاف المستخدمين الراضين عن تجربتهم مع CV Master Pro
+            آلاف المستخدمين الراضين عن تجربتهم مع سيرة برو
           </p>
         </motion.div>
 
@@ -546,7 +546,7 @@ function Footer() {
               <div className="w-10 h-10 bg-gradient-to-br from-[#0F4C81] to-[#42A5F5] rounded-xl flex items-center justify-center">
                 <FileText className="w-6 h-6 text-white" />
               </div>
-              <span className="text-xl font-bold">CV Master Pro</span>
+              <span className="text-xl font-bold">سيرة برو</span>
             </div>
             <p className="text-gray-400 text-sm leading-relaxed">
               منصة متكاملة لإنشاء السير الذاتية الاحترافية بتصاميم عصرية وجودة عالية.
@@ -585,7 +585,7 @@ function Footer() {
         </div>
 
         <div className="border-t border-gray-800 pt-8 text-center text-sm text-gray-500">
-          <p>© 2024 CV Master Pro. جميع الحقوق محفوظة.</p>
+          <p>© 2024 سيرة برو | SeerahPro. جميع الحقوق محفوظة.</p>
         </div>
       </div>
     </footer>

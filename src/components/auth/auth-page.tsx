@@ -85,7 +85,7 @@ export function AuthPage() {
             <div className="w-16 h-16 bg-gradient-to-br from-[#0F4C81] to-[#42A5F5] rounded-2xl flex items-center justify-center mx-auto mb-4">
               <FileText className="w-8 h-8 text-white" />
             </div>
-            <h1 className="text-2xl font-bold gradient-text">CV Master Pro</h1>
+            <h1 className="text-2xl font-bold gradient-text">سيرة برو</h1>
             <p className="text-muted-foreground text-sm mt-1">
               {authMode === 'login' && 'تسجيل الدخول إلى حسابك'}
               {authMode === 'register' && 'إنشاء حساب جديد'}
@@ -219,7 +219,7 @@ export function AuthPage() {
                 variant="outline"
                 className="w-full rounded-xl h-10 text-sm border-[#0F4C81]/20 text-[#0F4C81] hover:bg-[#0F4C81]/5"
                 onClick={() => {
-                  login({ id: 'demo-user', email: 'demo@cvpro.com', name: 'مستخدم تجريبي', image: null });
+                  login({ id: 'demo-user', email: 'demo@seerahpro.com', name: 'مستخدم تجريبي', image: null });
                   toast.success('تم تسجيل الدخول بحساب تجريبي');
                 }}
               >

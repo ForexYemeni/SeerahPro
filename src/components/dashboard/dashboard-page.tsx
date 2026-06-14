@@ -174,24 +174,24 @@ export function DashboardPage() {
       {/* Header */}
       <header className="sticky top-0 z-50 glass border-b border-white/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-[#0F4C81] to-[#42A5F5] rounded-xl flex items-center justify-center">
-                <FileText className="w-6 h-6 text-white" />
+          <div className="flex items-center justify-between h-14 sm:h-16">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-br from-[#0F4C81] to-[#42A5F5] rounded-xl flex items-center justify-center">
+                <FileText className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
               </div>
-              <span className="text-xl font-bold gradient-text">CV Master Pro</span>
+              <span className="text-lg sm:text-xl font-bold gradient-text">سيرة برو</span>
             </div>
 
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 sm:gap-4">
               <div className="hidden sm:flex items-center gap-2">
                 <div className="w-8 h-8 bg-gradient-to-br from-[#0F4C81] to-[#42A5F5] rounded-full flex items-center justify-center">
                   <span className="text-white text-xs font-bold">{user?.name?.[0] || 'م'}</span>
                 </div>
                 <span className="text-sm font-medium">{user?.name || 'مستخدم'}</span>
               </div>
-              <Button variant="ghost" size="sm" onClick={logout} className="text-muted-foreground hover:text-red-500">
-                <LogOut className="w-4 h-4 ml-1" />
-                خروج
+              <Button variant="ghost" size="sm" onClick={logout} className="text-muted-foreground hover:text-red-500 h-8 sm:h-9">
+                <LogOut className="w-4 h-4 sm:ml-1" />
+                <span className="hidden sm:inline">خروج</span>
               </Button>
             </div>
           </div>
@@ -199,31 +199,31 @@ export function DashboardPage() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+      <main className="flex-1 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-8 w-full">
         {/* Stats Bar */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-          <Card className="border-0 shadow-md rounded-2xl">
-            <CardContent className="p-4 text-center">
-              <p className="text-2xl font-bold text-[#0F4C81]">{resumes.length}</p>
-              <p className="text-xs text-muted-foreground">سير ذاتية</p>
+        <div className="grid grid-cols-4 gap-2 sm:gap-4 mb-4 sm:mb-8">
+          <Card className="border-0 shadow-md rounded-xl sm:rounded-2xl">
+            <CardContent className="p-2 sm:p-4 text-center">
+              <p className="text-lg sm:text-2xl font-bold text-[#0F4C81]">{resumes.length}</p>
+              <p className="text-[10px] sm:text-xs text-muted-foreground">سير ذاتية</p>
             </CardContent>
           </Card>
-          <Card className="border-0 shadow-md rounded-2xl">
-            <CardContent className="p-4 text-center">
-              <p className="text-2xl font-bold text-[#1E88E5]">{templates.length}</p>
-              <p className="text-xs text-muted-foreground">قالب متاح</p>
+          <Card className="border-0 shadow-md rounded-xl sm:rounded-2xl">
+            <CardContent className="p-2 sm:p-4 text-center">
+              <p className="text-lg sm:text-2xl font-bold text-[#1E88E5]">{templates.length}</p>
+              <p className="text-[10px] sm:text-xs text-muted-foreground">قالب متاح</p>
             </CardContent>
           </Card>
-          <Card className="border-0 shadow-md rounded-2xl">
-            <CardContent className="p-4 text-center">
-              <p className="text-2xl font-bold text-[#42A5F5]">PDF</p>
-              <p className="text-xs text-muted-foreground">تصدير متاح</p>
+          <Card className="border-0 shadow-md rounded-xl sm:rounded-2xl">
+            <CardContent className="p-2 sm:p-4 text-center">
+              <p className="text-lg sm:text-2xl font-bold text-[#42A5F5]">PDF</p>
+              <p className="text-[10px] sm:text-xs text-muted-foreground">تصدير متاح</p>
             </CardContent>
           </Card>
-          <Card className="border-0 shadow-md rounded-2xl">
-            <CardContent className="p-4 text-center">
-              <p className="text-2xl font-bold text-green-500">مجاني</p>
-              <p className="text-xs text-muted-foreground">بالكامل</p>
+          <Card className="border-0 shadow-md rounded-xl sm:rounded-2xl">
+            <CardContent className="p-2 sm:p-4 text-center">
+              <p className="text-lg sm:text-2xl font-bold text-green-500">مجاني</p>
+              <p className="text-[10px] sm:text-xs text-muted-foreground">بالكامل</p>
             </CardContent>
           </Card>
         </div>
@@ -483,7 +483,7 @@ export function DashboardPage() {
       {/* Footer */}
       <footer className="border-t border-gray-100 py-4 mt-auto">
         <div className="max-w-7xl mx-auto px-4 text-center text-xs text-muted-foreground">
-          © 2024 CV Master Pro. جميع الحقوق محفوظة.
+          © 2024 سيرة برو | SeerahPro. جميع الحقوق محفوظة.
         </div>
       </footer>
     </div>

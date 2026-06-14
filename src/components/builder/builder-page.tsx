@@ -78,40 +78,41 @@ export function BuilderPage() {
     <div className="min-h-screen bg-[#F8FBFF] flex flex-col">
       {/* Builder Header */}
       <header className="sticky top-0 z-50 glass border-b border-white/20">
-        <div className="px-4 sm:px-6 lg:px-8">
+        <div className="px-3 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
               <Button variant="ghost" size="sm" onClick={async () => {
                 await handleSave();
                 setCurrentPage('dashboard');
-              }} className="text-muted-foreground">
-                <ArrowRight className="w-4 h-4 ml-1" />
-                لوحة التحكم
+              }} className="text-muted-foreground shrink-0 h-8 w-8 sm:w-auto sm:h-9 p-0 sm:p-2">
+                <ArrowRight className="w-4 h-4 sm:ml-1" />
+                <span className="hidden sm:inline">لوحة التحكم</span>
               </Button>
-              <Separator orientation="vertical" className="h-6" />
+              <Separator orientation="vertical" className="h-6 hidden sm:block" />
               <Input
                 value={resumeTitle}
                 onChange={(e) => setResumeTitle(e.target.value)}
-                className="h-8 w-48 text-sm font-medium border-0 bg-transparent focus:bg-white focus:border focus:border-gray-200 rounded-lg"
+                className="h-8 text-sm font-medium border-0 bg-transparent focus:bg-white focus:border focus:border-gray-200 rounded-lg min-w-0 flex-1 sm:flex-none sm:w-48"
               />
             </div>
 
-            <div className="flex items-center gap-2">
-              <Button variant="ghost" size="sm" onClick={() => setShowPreview(!showPreview)} className="hidden sm:flex">
-                {showPreview ? <EyeOff className="w-4 h-4 ml-1" /> : <Eye className="w-4 h-4 ml-1" />}
-                {showPreview ? 'إخفاء المعاينة' : 'عرض المعاينة'}
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+              {/* Mobile preview toggle */}
+              <Button variant="ghost" size="sm" onClick={() => setShowPreview(!showPreview)} className="h-8 w-8 sm:h-9 sm:w-auto p-0 sm:p-2">
+                {showPreview ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                <span className="hidden sm:inline sm:mr-1">{showPreview ? 'إخفاء المعاينة' : 'عرض المعاينة'}</span>
               </Button>
-              <Button variant="ghost" size="sm" onClick={handleSave} className="text-[#0F4C81]">
-                <Save className="w-4 h-4 ml-1" />
-                حفظ
+              <Button variant="ghost" size="sm" onClick={handleSave} className="text-[#0F4C81] h-8 w-8 sm:h-9 sm:w-auto p-0 sm:p-2">
+                <Save className="w-4 h-4" />
+                <span className="hidden sm:inline sm:mr-1">حفظ</span>
               </Button>
               <Button
                 size="sm"
                 onClick={() => setShowExport(true)}
-                className="bg-gradient-to-r from-[#0F4C81] to-[#1E88E5] text-white rounded-xl"
+                className="bg-gradient-to-r from-[#0F4C81] to-[#1E88E5] text-white rounded-xl h-8 sm:h-9 px-3 sm:px-4"
               >
-                <Download className="w-4 h-4 ml-1" />
-                تصدير
+                <Download className="w-4 h-4" />
+                <span className="hidden sm:inline sm:mr-1">تصدير</span>
               </Button>
             </div>
           </div>
@@ -122,20 +123,22 @@ export function BuilderPage() {
       <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
         {/* Editor Panel */}
         <div className={`flex-1 ${showPreview ? 'lg:w-1/2' : 'w-full'} overflow-y-auto`}>
-          <div className="max-w-2xl mx-auto p-4 sm:p-6">
+          <div className="max-w-2xl mx-auto p-3 sm:p-6">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              <TabsList className="w-full flex flex-wrap gap-1 bg-white rounded-2xl p-2 shadow-md mb-6 h-auto">
-                {sections.map((section) => (
-                  <TabsTrigger
-                    key={section.id}
-                    value={section.id}
-                    className="flex items-center gap-1.5 text-xs rounded-xl px-3 py-2 data-[state=active]:bg-[#0F4C81] data-[state=active]:text-white"
-                  >
-                    {section.icon}
-                    <span className="hidden sm:inline">{section.label}</span>
-                  </TabsTrigger>
-                ))}
-              </TabsList>
+              <div className="overflow-x-auto -mx-3 px-3 sm:mx-0 sm:px-0">
+                <TabsList className="w-max min-w-full flex gap-1 bg-white rounded-2xl p-1.5 sm:p-2 shadow-md mb-4 sm:mb-6 h-auto">
+                  {sections.map((section) => (
+                    <TabsTrigger
+                      key={section.id}
+                      value={section.id}
+                      className="flex items-center gap-1 text-[10px] sm:text-xs rounded-xl px-2 sm:px-3 py-1.5 sm:py-2 data-[state=active]:bg-[#0F4C81] data-[state=active]:text-white whitespace-nowrap"
+                    >
+                      {section.icon}
+                      <span className="hidden xs:inline sm:inline">{section.label}</span>
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </div>
 
               <TabsContent value="personal">
                 <PersonalInfoEditor />
@@ -171,11 +174,24 @@ export function BuilderPage() {
           </div>
         </div>
 
-        {/* Preview Panel */}
+        {/* Preview Panel - Desktop */}
         {showPreview && (
           <div className="hidden lg:block lg:w-1/2 border-r border-gray-200 bg-gray-100 overflow-y-auto">
             <div className="p-6 flex justify-center">
               <div className="transform scale-[0.6] origin-top-right">
+                <div ref={resumeRef}>
+                  <MedicalInfographicTemplate data={currentResumeData} />
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Preview Panel - Mobile (Full screen overlay) */}
+        {showPreview && (
+          <div className="lg:hidden fixed inset-0 z-40 bg-gray-100 overflow-y-auto pt-14">
+            <div className="p-2 sm:p-4 flex justify-center">
+              <div className="transform scale-[0.4] sm:scale-[0.55] origin-top-right">
                 <div ref={resumeRef}>
                   <MedicalInfographicTemplate data={currentResumeData} />
                 </div>
@@ -218,20 +234,20 @@ function PersonalInfoEditor() {
 
   return (
     <Card className="border-0 shadow-md rounded-2xl">
-      <CardContent className="p-6 space-y-4">
-        <h3 className="text-lg font-bold flex items-center gap-2">
+      <CardContent className="p-4 sm:p-6 space-y-4">
+        <h3 className="text-base sm:text-lg font-bold flex items-center gap-2">
           <User className="w-5 h-5 text-[#0F4C81]" />
           المعلومات الشخصية
         </h3>
 
         {/* Photo Upload */}
-        <div className="flex items-center gap-4">
-          <div className="relative">
-            <div className="w-20 h-20 rounded-2xl overflow-hidden bg-gray-100 flex items-center justify-center border-2 border-dashed border-gray-300">
+        <div className="flex items-center gap-3 sm:gap-4">
+          <div className="relative shrink-0">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-gray-100 flex items-center justify-center border-2 border-dashed border-gray-300">
               {pi.photo ? (
                 <img src={pi.photo} alt="صورة شخصية" className="w-full h-full object-cover" />
               ) : (
-                <User className="w-8 h-8 text-gray-400" />
+                <User className="w-7 h-7 sm:w-8 sm:h-8 text-gray-400" />
               )}
             </div>
             <label className="absolute -bottom-1 -left-1 w-6 h-6 bg-[#0F4C81] rounded-full flex items-center justify-center cursor-pointer">
@@ -239,7 +255,7 @@ function PersonalInfoEditor() {
               <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
             </label>
           </div>
-          <div className="flex-1">
+          <div className="flex-1 min-w-0">
             <p className="text-sm font-medium">الصورة الشخصية</p>
             <p className="text-xs text-muted-foreground">اضغط على + لرفع صورة</p>
             {pi.photo && (
@@ -250,7 +266,7 @@ function PersonalInfoEditor() {
           </div>
         </div>
 
-        <div className="grid sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           <div>
             <Label className="text-sm">الاسم الكامل (عربي)</Label>
             <Input value={pi.fullName} onChange={(e) => update('fullName', e.target.value)} placeholder="محمد أحمد" className="mt-1 rounded-xl h-11" />

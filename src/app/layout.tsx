@@ -14,10 +14,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CV Master Pro - منشئ السيرة الذاتية الاحترافية",
+  title: "سيرة برو | SeerahPro - منشئ السيرة الذاتية الاحترافية",
   description: "أنشئ سيرتك الذاتية الاحترافية خلال دقائق مع معاينة مباشرة وتصدير PDF بجودة عالية. دعم كامل للغة العربية والإنجليزية.",
   keywords: ["CV", "Resume", "سيرة ذاتية", "منشئ السيرة الذاتية", "PDF", "احترافي"],
-  authors: [{ name: "CV Master Pro" }],
+  authors: [{ name: "SeerahPro" }],
   icons: {
     icon: "/favicon.ico",
   },

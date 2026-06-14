@@ -3,7 +3,7 @@ import { db } from '@/lib/db';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'cv-master-pro-secret-key-2024';
+const JWT_SECRET = process.env.JWT_SECRET || 'seerahpro-secret-key-2024';
 
 export async function POST(req: NextRequest) {
   try {
